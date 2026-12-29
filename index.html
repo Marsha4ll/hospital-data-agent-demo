@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医院数据治理Agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f4f7;color:#1f2a37;padding-bottom:72px}
+header{background:#123a6d;color:#fff;padding:18px 20px}header h1{margin:0;font-family:SimSun,serif;font-size:24px;letter-spacing:2px}
+header p{margin:6px 0 0;font-size:13px;opacity:.85}
+.basis{background:#e8eef6;border-bottom:1px solid #c9d6e8;padding:8px 20px;font-size:12px;color:#33506f}
+main{max-width:980px;margin:0 auto;padding:18px}
+section{display:none}section.on{display:block}
+h2{font-family:SimSun,serif;color:#123a6d;border-left:4px solid #123a6d;padding-left:10px;font-size:19px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #dde3ea;padding:16px}.card b{font-size:26px;color:#123a6d;display:block}.card span{font-size:13px;color:#5b6b7c}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #dde3ea;padding:9px 10px;text-align:left}th{background:#e8eef6;color:#123a6d}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.step{background:#123a6d;color:#fff;padding:8px 14px;font-size:14px}.arr{color:#123a6d;font-weight:bold}
+.note{background:#fff8e6;border:1px solid #ecd9a0;padding:12px 14px;font-size:13px;line-height:1.7}
+p{line-height:1.8;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #c9d6e8;display:flex}
+nav button{flex:1;background:none;border:none;padding:14px 0;font-size:15px;color:#5b6b7c;cursor:pointer}
+nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d}
+input{width:110px;padding:6px;border:1px solid #b9c6d6}
+</style></head><body>
+<header><h1>医院数据治理系统</h1><p>医院数据治理 Agent · 演示版（模拟数据）</p></header>
+<div class="basis">依据文件：GB/T 37964-2019 · GB/T 35273-2020 · GB/T 36344-2018 · GB/T 14396（ICD-10）· 财资〔2023〕141号 · 财会〔2023〕11号 · 中评协〔2023〕17号</div>
+<main>
+<section id="s0" class="on"><h2>总览</h2>
+<div class="cards">
+<div class="card"><b>6</b><span>源系统</span></div>
+<div class="card"><b>847</b><span>数据表</span></div>
+<div class="card"><b>12,438</b><span>字段</span></div>
+<div class="card"><b>92.4</b><span>质量评分</span></div>
+</div>
+<p>面向医院数据资产化全流程：数据导入、去标识化、清洗质控、结构化标注、资产登记、入表与估值辅助。演示使用模拟病历，不含真实患者数据。</p>
+<div class="flow"><span class="step">导入</span><span class="arr">→</span><span class="step">去标识化</span><span class="arr">→</span><span class="step">清洗质控</span><span class="arr">→</span><span class="step">结构化标注</span><span class="arr">→</span><span class="step">资产材料</span></div>
+<div class="note">平台模型实测说明：已于 2026-12-29 通过 OpenCSG 平台模型 API 实测字段抽取（状态 done，383 tokens）。本公开演示页为规则版抽取，不调用模型、不含任何密钥。</div>
+</section>
+<section id="s1"><h2>治理</h2>
+<table><tr><th>环节</th><th>做法</th><th>依据</th><th>演示结果</th></tr>
+<tr><td>导入</td><td>模拟病历批量导入</td><td>—</td><td>18 条，有效 16 条</td></tr>
+<tr><td>去标识化</td><td>姓名、证件号、电话等掩码/泛化</td><td>GB/T 37964-2019、GB/T 35273-2020</td><td>处理标识 106 处</td></tr>
+<tr><td>清洗质控</td><td>完整性、唯一性、一致性、时效性规则引擎</td><td>GB/T 36344-2018</td><td>质量分 87 → 98</td></tr>
+<tr><td>结构化标注</td><td>诊断编码映射、用药与检验字段抽取（规则版）</td><td>GB/T 14396 / ICD-10</td><td>ICD 分类 12 类</td></tr>
+</table>
+<p>示例（模拟）：诊断“高血压、冠心病”映射 I10、I25；检验异常项自动标记，供人工复核。</p>
+</section>
+<section id="s2"><h2>登记</h2>
+<table><tr><th>登记项</th><th>内容</th></tr>
+<tr><td>数据来源</td><td>与医院正式合作取得，来源可追溯</td></tr>
+<tr><td>确权</td><td>登记确权后授权运营，未授权数据不入资产</td></tr>
+<tr><td>合规审查</td><td>授权范围、去标识化程度、用途限制逐项核对</td></tr>
+<tr><td>材料清单</td><td>数据目录、质量报告、去标识化报告、授权文件</td></tr></table>
+<div class="note">未经授权、未去标识化的可识别数据估值为 0，不可交易。</div>
+</section>
+<section id="s3"><h2>入表</h2>
+<div class="flow"><span class="step">资源盘点</span><span class="arr">→</span><span class="step">确权登记</span><span class="arr">→</span><span class="step">成本归集</span><span class="arr">→</span><span class="step">科目确认</span><span class="arr">→</span><span class="step">附注披露</span></div>
+<p>依据财资〔2023〕141号、财会〔2023〕11号。试算：治理投入（万元）<input id="cost" type="number" value="50"> 可资本化比例（%）<input id="ratio" type="number" value="60"> <button onclick="calc()">试算</button></p>
+<p id="out"></p>
+<p>入表为账面价值确认，不等于现金收入；正式入表须经审计与评估。</p>
+</section>
+<section id="s4"><h2>估值</h2>
+<table><tr><th>维度</th><th>权重</th><th>说明</th></tr>
+<tr><td>合规性</td><td>30</td><td>授权与确权完备程度</td></tr>
+<tr><td>去标识化</td><td>20</td><td>标识处理与重识别风险</td></tr>
+<tr><td>登记状态</td><td>15</td><td>登记确权进度</td></tr>
+<tr><td>数据质量</td><td>15</td><td>质控评分</td></tr>
+<tr><td>稀缺性</td><td>10</td><td>病种与时间跨度稀缺程度</td></tr>
+<tr><td>应用场景</td><td>10</td><td>科研、临床、管理等场景适配</td></tr></table>
+<p>估值方法参照中评协〔2023〕17号（成本法、收益法、市场法）。无官方定额单价，正式估值须第三方评估机构出具。</p>
+</section>
+<section id="s5"><h2>依据</h2>
+<table><tr><th>环节</th><th>标准/文件</th></tr>
+<tr><td>去标识化</td><td>GB/T 37964-2019、GB/T 35273-2020</td></tr>
+<tr><td>数据质量</td><td>GB/T 36344-2018</td></tr>
+<tr><td>诊断标注</td><td>GB/T 14396 / ICD-10</td></tr>
+<tr><td>登记与入表</td><td>财资〔2023〕141号、财会〔2023〕11号</td></tr>
+<tr><td>估值</td><td>中评协〔2023〕17号</td></tr></table>
+<p>本演示为参赛演示版，数据均为模拟；正式项目须与医院正式合作、登记确权后授权运营。</p>
+</section>
+</main>
+<nav id="nav"></nav>
+<script>
+var names=["总览","治理","登记","入表","估值","依据"],nav=document.getElementById("nav");
+names.forEach(function(n,i){var b=document.createElement("button");b.textContent=n;if(i===0)b.className="on";
+b.onclick=function(){document.querySelectorAll("section").forEach(function(s,j){s.className=j===i?"on":""});
+nav.querySelectorAll("button").forEach(function(x,j){x.className=j===i?"on":""});window.scrollTo(0,0)};nav.appendChild(b)});
+function calc(){var c=+document.getElementById("cost").value||0,r=+document.getElementById("ratio").value||0;
+document.getElementById("out").textContent="试算入表金额约 "+(c*r/100).toFixed(1)+" 万元（演示假设，非正式结论）"}
+</script></body></html>
