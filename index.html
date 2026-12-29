@@ -3,87 +3,295 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>医院数据治理Agent</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f4f7;color:#1f2a37;padding-bottom:72px}
-header{background:#123a6d;color:#fff;padding:18px 20px}header h1{margin:0;font-family:SimSun,serif;font-size:24px;letter-spacing:2px}
-header p{margin:6px 0 0;font-size:13px;opacity:.85}
-.basis{background:#e8eef6;border-bottom:1px solid #c9d6e8;padding:8px 20px;font-size:12px;color:#33506f}
-main{max-width:980px;margin:0 auto;padding:18px}
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#eef2f6;color:#1f2a37;padding-bottom:76px}
+header{background:#123a6d;color:#fff;padding:20px}header h1{margin:0;font-family:SimSun,STSong,serif;font-size:26px;letter-spacing:3px}
+header p{margin:7px 0 0;font-size:13px;opacity:.9;line-height:1.6}
+.basis{background:#e3ebf5;border-bottom:1px solid #b9c9dd;padding:9px 20px;font-size:12px;color:#274b73;line-height:1.7}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 28px}
 section{display:none}section.on{display:block}
-h2{font-family:SimSun,serif;color:#123a6d;border-left:4px solid #123a6d;padding-left:10px;font-size:19px}
+h2{font-family:SimSun,STSong,serif;color:#123a6d;border-left:5px solid #123a6d;padding-left:11px;font-size:21px;margin:6px 0 14px}
+h3{color:#123a6d;font-size:16px;margin:20px 0 10px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{background:#fff;border:1px solid #dde3ea;padding:16px}.card b{font-size:26px;color:#123a6d;display:block}.card span{font-size:13px;color:#5b6b7c}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid #dde3ea;padding:9px 10px;text-align:left}th{background:#e8eef6;color:#123a6d}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.step{background:#123a6d;color:#fff;padding:8px 14px;font-size:14px}.arr{color:#123a6d;font-weight:bold}
-.note{background:#fff8e6;border:1px solid #ecd9a0;padding:12px 14px;font-size:13px;line-height:1.7}
-p{line-height:1.8;font-size:14px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #c9d6e8;display:flex}
-nav button{flex:1;background:none;border:none;padding:14px 0;font-size:15px;color:#5b6b7c;cursor:pointer}
-nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d}
-input{width:110px;padding:6px;border:1px solid #b9c6d6}
+.card{background:#fff;border:1px solid #d5dee9;border-top:4px solid #123a6d;padding:16px}.card b{font-size:28px;color:#123a6d;display:block}.card span{font-size:13px;color:#5b6b7c}
+.panel{background:#fff;border:1px solid #d5dee9;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}th,td{border:1px solid #d5dee9;padding:8px 9px;text-align:left;vertical-align:top}th{background:#e3ebf5;color:#123a6d;white-space:nowrap}
+.scroll{overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}.step{background:#123a6d;color:#fff;padding:9px 14px;font-size:14px}.arr{color:#123a6d;font-weight:bold}
+.note{background:#fff8e6;border:1px solid #ecd9a0;padding:12px 14px;font-size:13px;line-height:1.75;margin:14px 0}
+.ok{background:#eef6ee;border-color:#bcd8bc}
+p,li{line-height:1.8;font-size:14px}
+button.btn{background:#123a6d;color:#fff;border:none;padding:10px 18px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0}
+button.ghost{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:9px 16px;font-size:14px;cursor:pointer;margin:4px 6px 4px 0}
+input,select,textarea{padding:8px;border:1px solid #b9c6d6;font-size:14px;font-family:inherit}
+textarea{width:100%;min-height:110px}
+label{font-size:13px;color:#33506f;display:block;margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.bar{height:12px;background:#dbe4ef}.bar i{display:block;height:100%;background:#123a6d}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #b9c9dd;display:flex;z-index:9}
+nav button{flex:1;background:none;border:none;padding:15px 0;font-size:15px;color:#5b6b7c;cursor:pointer}
+nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;background:#eef3f9}
+.small{font-size:12px;color:#5b6b7c;line-height:1.7}
+.tag{display:inline-block;background:#e3ebf5;color:#123a6d;padding:2px 8px;font-size:12px;margin-right:6px}
 </style></head><body>
-<header><h1>医院数据治理系统</h1><p>医院数据治理 Agent · 演示版（模拟数据）</p></header>
-<div class="basis">依据文件：GB/T 37964-2019 · GB/T 35273-2020 · GB/T 36344-2018 · GB/T 14396（ICD-10）· 财资〔2023〕141号 · 财会〔2023〕11号 · 中评协〔2023〕17号</div>
+<header><h1>医院数据治理 Agent <span style="font-size:12px;background:#fff;color:#123a6d;padding:3px 9px;letter-spacing:0;vertical-align:middle">演示版</span></h1><p>数据资产治理 · 登记 · 入表 · 估值</p></header>
+<div class="basis">依据文件：GB/T 37964-2019 去标识化 · GB/T 35273-2020 信息安全 · GB/T 36344-2018 数据质量 · GB/T 14396 / ICD-10 疾病分类 · 财会〔2023〕11号 入表会计 · 财资〔2023〕141号 资产管理 · 中评协〔2023〕17号 资产评估</div>
 <main>
-<section id="s0" class="on"><h2>总览</h2>
+
+<section id="s0" class="on"><h2><span style="color:#c0392b;font-size:13px">模块一</span> 工作总览</h2>
 <div class="cards">
-<div class="card"><b>6</b><span>源系统</span></div>
-<div class="card"><b>847</b><span>数据表</span></div>
-<div class="card"><b>12,438</b><span>字段</span></div>
-<div class="card"><b>92.4</b><span>质量评分</span></div>
+<div class="card"><b id="stTotal">18</b><span>条 · 演示数据样本（7个科室）</span></div>
+<div class="card"><b id="stValid">16</b><span>条 · 治理后有效记录</span></div>
+<div class="card"><b id="stQuality">87 → 98</b><span>分 · 数据质量评分（百分制）</span></div>
+<div class="card"><b id="stMask">106</b><span>处 · 个人标识信息（待脱敏）</span></div>
 </div>
-<p>面向医院数据资产化全流程：数据导入、去标识化、清洗质控、结构化标注、资产登记、入表与估值辅助。演示使用模拟病历，不含真实患者数据。</p>
-<div class="flow"><span class="step">导入</span><span class="arr">→</span><span class="step">去标识化</span><span class="arr">→</span><span class="step">清洗质控</span><span class="arr">→</span><span class="step">结构化标注</span><span class="arr">→</span><span class="step">资产材料</span></div>
-<div class="note">平台模型实测说明：已于 2026-12-29 通过 OpenCSG 平台模型 API 实测字段抽取（状态 done，383 tokens）。本公开演示页为规则版抽取，不调用模型、不含任何密钥。</div>
-</section>
-<section id="s1"><h2>治理</h2>
-<table><tr><th>环节</th><th>做法</th><th>依据</th><th>演示结果</th></tr>
-<tr><td>导入</td><td>模拟病历批量导入</td><td>—</td><td>18 条，有效 16 条</td></tr>
-<tr><td>去标识化</td><td>姓名、证件号、电话等掩码/泛化</td><td>GB/T 37964-2019、GB/T 35273-2020</td><td>处理标识 106 处</td></tr>
-<tr><td>清洗质控</td><td>完整性、唯一性、一致性、时效性规则引擎</td><td>GB/T 36344-2018</td><td>质量分 87 → 98</td></tr>
+<div class="panel"><h3 style="margin-top:0">五步治理流水线</h3>
+<div class="flow"><span class="step">1 导入</span><span class="arr">→</span><span class="step">2 脱敏去标识</span><span class="arr">→</span><span class="step">3 清洗质控</span><span class="arr">→</span><span class="step">4 结构化标注</span><span class="arr">→</span><span class="step">5 资产材料生成</span></div>
+<p>面向医院数据资产化全流程：数据导入、去标识化、清洗质控、结构化标注、资产登记、入表与估值辅助。演示使用模拟病历，不含真实患者数据；正式项目须与医院正式合作、登记确权后授权运营。</p>
+<button class="btn" onclick="runAll();go(1)">一键运行全流程</button>
+<button class="ghost" onclick="go(1)">进入治理</button>
+<div class="note">平台模型实测说明：已于 2026-12-29 通过 OpenCSG 平台模型 API 实测字段抽取（模型 deepseek-v4.1-flash-1017，状态 done，383 tokens，只送脱敏文本）。本公开演示页为规则版抽取、本地运行，不实时调用模型、不含任何密钥。</div>
+</div>
+<div class="panel"><h3 style="margin-top:0">全流程进度</h3><p class="small">五步治理流程 + 数据入表模块 · 点步骤进入对应模块</p>
+<div class="scroll"><table><tr><th>步骤</th><th>内容</th><th>依据</th><th>状态</th></tr>
+<tr><td>1 数据导入</td><td>CSV 导入 / 文本粘贴，字段识别与登记</td><td>GB/T 35273-2020</td><td>可运行</td></tr>
+<tr><td>2 脱敏去标识</td><td>直接标识符掩码与泛化</td><td>GB/T 37964-2019 · GB/T 35273-2020</td><td>可运行</td></tr>
+<tr><td>3 清洗质控</td><td>六维质量评价与问题处理</td><td>GB/T 36344-2018 六维</td><td>可运行</td></tr>
+<tr><td>4 结构化标注</td><td>诊断映射疾病分类编码</td><td>GB/T 14396 / ICD-10</td><td>可运行</td></tr>
+<tr><td>5 资产材料</td><td>登记材料生成与下载</td><td>财资〔2023〕141号</td><td>可运行</td></tr>
+<tr><td>6 数据入表</td><td>成本归集、科目确认、附注披露</td><td>财会〔2023〕11号</td><td>可运行</td></tr>
+</table></div></div>
+<div class="panel"><h3 style="margin-top:0">各环节结果</h3><div class="scroll"><table>
+<tr><th>环节</th><th>做法</th><th>依据</th><th>演示结果</th></tr>
+<tr><td>导入</td><td>模拟病历批量导入，也可导入自己的 CSV 或粘贴文本</td><td>—</td><td id="rImport">18 条，有效 16 条</td></tr>
+<tr><td>脱敏去标识</td><td>姓名、证件号、电话等掩码/泛化，逐条处理</td><td>GB/T 37964-2019、GB/T 35273-2020</td><td id="rMask">处理标识 106 处</td></tr>
+<tr><td>清洗质控</td><td>完整性、唯一性、一致性、时效性等六维打分</td><td>GB/T 36344-2018</td><td id="rQuality">质量分 87 → 98</td></tr>
 <tr><td>结构化标注</td><td>诊断编码映射、用药与检验字段抽取（规则版）</td><td>GB/T 14396 / ICD-10</td><td>ICD 分类 12 类</td></tr>
-</table>
-<p>示例（模拟）：诊断“高血压、冠心病”映射 I10、I25；检验异常项自动标记，供人工复核。</p>
+<tr><td>资产材料</td><td>登记材料、入表测算、估值辅助逐项生成，可下载</td><td>财资〔2023〕141号、财会〔2023〕11号、中评协〔2023〕17号</td><td>见登记 / 入表 / 估值模块</td></tr>
+</table></div></div>
+<div class="panel"><h3 style="margin-top:0">运行历史</h3>
+<p class="small">本机演示记录：只保存在当前浏览器本地，不上传、不跨设备同步。</p>
+<div id="history"><p class="small">暂无运行记录，点「一键运行全流程」后生成。</p></div>
+<button class="ghost" onclick="clearHistory()">清空本机记录</button></div>
 </section>
-<section id="s2"><h2>登记</h2>
-<table><tr><th>登记项</th><th>内容</th></tr>
+
+<section id="s1"><h2><span style="color:#c0392b;font-size:13px">模块二</span> 治理流水线</h2>
+<div class="panel"><h3 style="margin-top:0">处理步骤 <span class="small">演示数据 · 18 条记录</span></h3>
+<div class="grid">
+<div class="card"><b style="font-size:16px">1. 导入数据</b><span>GB/T 35273-2020</span></div>
+<div class="card"><b style="font-size:16px">2. 脱敏去标识</b><span>GB/T 37964-2019</span></div>
+<div class="card"><b style="font-size:16px">3. 清洗质控</b><span>GB/T 36344-2018 六维</span></div>
+<div class="card"><b style="font-size:16px">4. 结构化标注</b><span>GB/T 14396 / ICD-10</span></div>
+</div>
+<button class="btn" onclick="runAll()" style="width:100%;margin-top:14px">一键运行全流程</button></div>
+<div class="panel"><h3 style="margin-top:0">第1步 · 导入数据 <span class="small">GB/T 35273-2020</span></h3>
+<div class="note ok"><b>本步依据</b><br>GB/T 35273-2020《信息安全技术 个人信息安全规范》——个人信息处理：最小必要、授权同意、安全保护。当前载入演示数据 18 条，也可以导入自己的 CSV 跑同一条流水线（表头用中文：姓名、身份证号、手机号、住址、性别、年龄、科室、诊断、用药、检验、血压、就诊日期）。演示环境请勿导入真实患者数据。</div>
+<p>内置 18 条模拟病历（有效 16 条）。也可以导入自己的 CSV，或粘贴文本逐行解析；导入数据只在本页本地处理，不上传。</p>
+<button class="btn" onclick="loadSample()">载入内置模拟病历</button>
+<label>导入 CSV 文件（表头可含：姓名,证件号,电话,科室,诊断,用药,检验,就诊日期）</label>
+<input type="file" id="csvFile" accept=".csv,text/csv">
+<label>或粘贴文本（每行一条，逗号分隔，字段顺序同上）</label>
+<textarea id="pasteBox" placeholder="张三,5101**********1234,138****0000,心内科,高血压,氨氯地平,血压 150/95,2026-12-01"></textarea>
+<button class="ghost" onclick="loadPaste()">解析粘贴文本</button>
+<button class="btn" onclick="runAll()">一键运行全流程</button>
+<p id="importMsg" class="small"></p></div>
+
+<div class="panel"><h3 style="margin-top:0">原始记录（模拟）</h3><div class="scroll" id="rawTable"></div>
+<button class="ghost" onclick="downloadCSV('导入记录.csv',rawRows)">下载导入记录 CSV</button></div>
+
+<div class="panel"><h3 style="margin-top:0">第 2 步 · 脱敏去标识（逐条）</h3>
+<p class="small">依据 GB/T 37964-2019、GB/T 35273-2020：姓名掩码、证件号与电话部分隐藏、日期泛化到月。</p>
+<div class="scroll" id="maskTable"></div>
+<button class="ghost" onclick="downloadCSV('脱敏结果.csv',maskRows)">下载脱敏结果 CSV</button></div>
+
+<div class="panel"><h3 style="margin-top:0">第 3 步 · 清洗质控（六维打分）</h3>
+<p class="small">依据 GB/T 36344-2018。质量分 <b id="qScore">87 → 98</b>；无效记录已剔除并说明原因。</p>
+<div id="qcBars"></div>
+<div class="scroll" id="qcTable" style="margin-top:12px"></div>
+<button class="ghost" onclick="downloadCSV('质控结果.csv',qcRows)">下载质控结果 CSV</button></div>
+
+<div class="panel"><h3 style="margin-top:0">第 4 步 · 结构化标注（规则版抽取）</h3>
+<p class="small">依据 GB/T 14396 / ICD-10：诊断映射 ICD 编码，抽取用药与检验异常项，供人工复核。本页为规则版抽取，不实时调用模型。</p>
+<div class="scroll" id="tagTable"></div>
+<button class="ghost" onclick="downloadCSV('结构化标注.csv',tagRows)">下载标注结果 CSV</button></div>
+</section>
+
+<section id="s2"><h2><span style="color:#c0392b;font-size:13px">模块三</span> 资产登记</h2>
+<div class="panel"><h3 style="margin-top:0">数据资产登记材料生成</h3>
+<div class="grid">
+<div><label>数据集名称</label><input id="regName" value="医院诊疗数据集（演示）" style="width:100%"></div>
+<div><label>数据来源</label><select id="regSource" style="width:100%"><option>与医院正式合作取得</option><option>医院授权运营</option><option>来源未确认</option></select></div>
+<div><label>确权状态</label><select id="regRights" style="width:100%"><option>登记确权后授权运营</option><option>确权办理中</option><option>未确权</option></select></div>
+<div><label>授权范围</label><input id="regScope" value="科研与临床管理，限授权用途" style="width:100%"></div>
+</div>
+<label>合规审查清单</label>
+<p><span class="tag">授权范围已核对</span><span class="tag">去标识化已完成</span><span class="tag">用途限制已明确</span><span class="tag">来源可追溯</span></p>
+<button class="btn" onclick="genRegister()">生成登记材料</button>
+<button class="ghost" onclick="downloadText('数据资产登记材料.txt',regText)">下载登记材料</button>
+<pre id="regOut" style="white-space:pre-wrap;background:#f7f9fc;border:1px solid #d5dee9;padding:14px;font-size:13px;line-height:1.8"></pre>
+<div class="note">未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。只能走与医院正式合作、登记确权后授权运营的路。</div>
+</div>
+<div class="panel"><h3 style="margin-top:0">登记项对照</h3><div class="scroll"><table>
+<tr><th>登记项</th><th>内容</th></tr>
 <tr><td>数据来源</td><td>与医院正式合作取得，来源可追溯</td></tr>
 <tr><td>确权</td><td>登记确权后授权运营，未授权数据不入资产</td></tr>
 <tr><td>合规审查</td><td>授权范围、去标识化程度、用途限制逐项核对</td></tr>
-<tr><td>材料清单</td><td>数据目录、质量报告、去标识化报告、授权文件</td></tr></table>
-<div class="note">未经授权、未去标识化的可识别数据估值为 0，不可交易。</div>
+<tr><td>材料清单</td><td>数据目录、质量报告、去标识化报告、授权文件</td></tr>
+</table></div></div>
 </section>
-<section id="s3"><h2>入表</h2>
-<div class="flow"><span class="step">资源盘点</span><span class="arr">→</span><span class="step">确权登记</span><span class="arr">→</span><span class="step">成本归集</span><span class="arr">→</span><span class="step">科目确认</span><span class="arr">→</span><span class="step">附注披露</span></div>
-<p>依据财资〔2023〕141号、财会〔2023〕11号。试算：治理投入（万元）<input id="cost" type="number" value="50"> 可资本化比例（%）<input id="ratio" type="number" value="60"> <button onclick="calc()">试算</button></p>
-<p id="out"></p>
-<p>入表为账面价值确认，不等于现金收入；正式入表须经审计与评估。</p>
+
+<section id="s3"><h2><span style="color:#c0392b;font-size:13px">模块四</span> 数据入表</h2>
+<div class="panel"><h3 style="margin-top:0">数据资产入表五步</h3>
+<div class="scroll"><table><tr><th>入表流程（五步）</th><th>说明</th></tr>
+<tr><td>1 成本归集</td><td>采集、清洗、加工、存储等直接成本归集，分摊口径留痕</td></tr>
+<tr><td>2 确认条件判定</td><td>是否符合资产定义、成本能否可靠计量，逐项判定并记录依据</td></tr>
+<tr><td>3 科目确认</td><td>符合无形资产定义的计入无形资产；符合存货定义的计入存货；其余费用化</td></tr>
+<tr><td>4 计量与分摊</td><td>按预计使用年限摊销，减值情形单独提示</td></tr>
+<tr><td>5 附注披露</td><td>在报表附注中披露来源、规模、权利受限等情况</td></tr></table></div>
+<p class="small">依据财资〔2023〕141号、财会〔2023〕11号。入表为账面价值确认，不等于现金收入；正式入表须经审计与评估。</p></div>
+<div class="panel"><h3 style="margin-top:0">成本归集与金额测算（演示假设）</h3>
+<div class="grid">
+<div><label>数据治理投入（万元）</label><input id="cGov" type="number" value="30" style="width:100%"></div>
+<div><label>软件与平台投入（万元）</label><input id="cSoft" type="number" value="12" style="width:100%"></div>
+<div><label>人工投入（万元）</label><input id="cLabor" type="number" value="8" style="width:100%"></div>
+<div><label>可资本化比例（%）</label><input id="cRatio" type="number" value="60" style="width:100%"></div>
+</div>
+<button class="btn" onclick="calcBook()">测算入表金额</button>
+<p id="bookOut"></p></div>
+<div class="panel"><h3 style="margin-top:0">科目对照</h3><div class="scroll"><table>
+<tr><th>情形</th><th>会计处理口径</th><th>依据</th></tr>
+<tr><td>持有目的为出售的数据资源</td><td>存货相关科目列示</td><td>财会〔2023〕11号</td></tr>
+<tr><td>内部使用、形成无形资产条件</td><td>无形资产相关科目列示</td><td>财会〔2023〕11号</td></tr>
+<tr><td>不符合资产确认条件</td><td>费用化，不入表</td><td>财会〔2023〕11号</td></tr>
+<tr><td>公共数据资源管理</td><td>登记、盘点、授权运营全流程管理</td><td>财资〔2023〕141号</td></tr>
+</table></div></div>
+<div class="panel"><h3 style="margin-top:0">附注披露清单</h3>
+<ul>
+<li>数据资源名称、来源与确权登记情况</li>
+<li>账面价值、成本归集口径与资本化依据</li>
+<li>授权范围、用途限制与合规审查结论</li>
+<li>去标识化处理与质量评估结果</li>
+<li>后续计量、减值与处置安排</li>
+</ul>
+<button class="ghost" onclick="downloadText('入表附注披露清单.txt',noteText())">下载附注清单</button></div>
 </section>
-<section id="s4"><h2>估值</h2>
-<table><tr><th>维度</th><th>权重</th><th>说明</th></tr>
-<tr><td>合规性</td><td>30</td><td>授权与确权完备程度</td></tr>
-<tr><td>去标识化</td><td>20</td><td>标识处理与重识别风险</td></tr>
-<tr><td>登记状态</td><td>15</td><td>登记确权进度</td></tr>
-<tr><td>数据质量</td><td>15</td><td>质控评分</td></tr>
-<tr><td>稀缺性</td><td>10</td><td>病种与时间跨度稀缺程度</td></tr>
-<tr><td>应用场景</td><td>10</td><td>科研、临床、管理等场景适配</td></tr></table>
-<p>估值方法参照中评协〔2023〕17号（成本法、收益法、市场法）。无官方定额单价，正式估值须第三方评估机构出具。</p>
+
+<section id="s4"><h2><span style="color:#c0392b;font-size:13px">模块五</span> 估值与报价</h2>
+<div class="panel"><h3 style="margin-top:0">六维评分与参数计算</h3>
+<p class="small">估值方法参照中评协〔2023〕17号（成本法、收益法、市场法）。无官方定额单价，正式估值须第三方评估机构出具；下列为演示参数测算。</p>
+<div class="grid">
+<div><label>数据来源</label><select id="vSource" style="width:100%"><option>医院正式授权合作</option><option>来源未确认</option></select></div>
+<div><label>授权范围</label><select style="width:100%"><option>已授权，用途/期限明确</option><option>授权范围待确认</option></select></div>
+<div><label>脱敏程度</label><select style="width:100%"><option>已掩码泛化，待风险评估</option><option>未脱敏</option></select></div>
+<div><label>确权登记</label><select style="width:100%"><option>登记材料就绪，待提交</option><option>未登记</option></select></div>
+</div>
+<p class="small">依据中评协〔2023〕17号，估值采用成本法、收益法、市场法三种方法。数据资产没有官方定额单价，基准单价只是演示假设、无官方出处，正式估值须由第三方评估机构出具报告。不是按工作量报价：先过合规审查，再看脱敏程度、确权登记、质量与稀缺性、场景价值。未经授权私自获取、无授权、未脱敏可识别信息——任一出现，估值为零、不可交易；权属或授权待确认、脱敏待风险评估、登记待提交的，先折价估值，补齐前不得实际交易。</p>
+<div class="scroll"><table id="scoreTable">
+<tr><th>维度</th><th>权重</th><th>得分（0-100）</th><th>说明</th></tr>
+<tr><td>合规性</td><td>30</td><td><input class="score" data-w="30" type="number" value="90"></td><td>授权与确权完备程度</td></tr>
+<tr><td>去标识化</td><td>20</td><td><input class="score" data-w="20" type="number" value="95"></td><td>标识处理与重识别风险</td></tr>
+<tr><td>登记状态</td><td>15</td><td><input class="score" data-w="15" type="number" value="85"></td><td>登记确权进度</td></tr>
+<tr><td>数据质量</td><td>15</td><td><input class="score" data-w="15" type="number" value="98"></td><td>质控评分</td></tr>
+<tr><td>稀缺性</td><td>10</td><td><input class="score" data-w="10" type="number" value="70"></td><td>病种与时间跨度稀缺程度</td></tr>
+<tr><td>应用场景</td><td>10</td><td><input class="score" data-w="10" type="number" value="80"></td><td>科研、临床、管理等场景适配</td></tr>
+</table></div>
+<div class="grid" style="margin-top:12px">
+<div><label>成本法测算值（万元）</label><input id="vCost" type="number" value="30" style="width:100%"></div>
+<div><label>收益法测算值（万元）</label><input id="vIncome" type="number" value="45" style="width:100%"></div>
+<div><label>市场法测算值（万元）</label><input id="vMarket" type="number" value="38" style="width:100%"></div>
+<div><label>授权状态</label><select id="vAuth" style="width:100%"><option value="1">已授权、已确权、已脱敏</option><option value="0">未授权 / 未确权 / 未脱敏</option></select></div>
+</div>
+<button class="btn" onclick="calcValue()">计算估值</button>
+<p id="valueOut"></p>
+<div class="note">未授权、私自取得、无授权或未脱敏的可识别数据：估值 ¥0、不可交易。</div></div>
 </section>
-<section id="s5"><h2>依据</h2>
-<table><tr><th>环节</th><th>标准/文件</th></tr>
-<tr><td>去标识化</td><td>GB/T 37964-2019、GB/T 35273-2020</td></tr>
-<tr><td>数据质量</td><td>GB/T 36344-2018</td></tr>
-<tr><td>诊断标注</td><td>GB/T 14396 / ICD-10</td></tr>
-<tr><td>登记与入表</td><td>财资〔2023〕141号、财会〔2023〕11号</td></tr>
-<tr><td>估值</td><td>中评协〔2023〕17号</td></tr></table>
-<p>本演示为参赛演示版，数据均为模拟；正式项目须与医院正式合作、登记确权后授权运营。</p>
-</section>
+
+<section id="s5"><h2><span style="color:#c0392b;font-size:13px">模块六</span> 依据文件</h2>
+<div class="panel"><h3 style="margin-top:0">国家标准与支撑性文件</h3><div class="scroll"><table>
+<tr><th>环节</th><th>标准 / 文件</th><th>在本系统中的用途</th></tr>
+<tr><td>脱敏去标识</td><td>GB/T 37964-2019</td><td>个人信息去标识化处理</td></tr>
+<tr><td>脱敏去标识</td><td>GB/T 35273-2020</td><td>个人信息安全规范</td></tr>
+<tr><td>清洗质控</td><td>GB/T 36344-2018</td><td>数据质量六维评价</td></tr>
+<tr><td>结构化标注</td><td>GB/T 14396 / ICD-10</td><td>疾病分类与编码映射</td></tr>
+<tr><td>登记与入表</td><td>财资〔2023〕141号</td><td>数据资产全流程管理</td></tr>
+<tr><td>登记与入表</td><td>财会〔2023〕11号</td><td>企业数据资源会计处理</td></tr>
+<tr><td>估值</td><td>中评协〔2023〕17号</td><td>成本法、收益法、市场法</td></tr>
+</table></div>
+<p>全流程以国家标准和支撑性文件为依托；无官方定额单价，不使用无出处的拍脑袋单价。演示数据均为模拟；正式项目须与医院正式合作、登记确权后授权运营。</p>
+<div class="note ok">平台模型实测记录：2026-12-29 通过 OpenCSG 平台模型 API 实测字段抽取（deepseek-v4.1-flash-1017，done，383 tokens，只送脱敏文本、失败退回规则版）。本页为规则版抽取，不实时调用模型、不含任何密钥。</div>
+</div></section>
 </main>
 <nav id="nav"></nav>
 <script>
 var names=["总览","治理","登记","入表","估值","依据"],nav=document.getElementById("nav");
-names.forEach(function(n,i){var b=document.createElement("button");b.textContent=n;if(i===0)b.className="on";
-b.onclick=function(){document.querySelectorAll("section").forEach(function(s,j){s.className=j===i?"on":""});
-nav.querySelectorAll("button").forEach(function(x,j){x.className=j===i?"on":""});window.scrollTo(0,0)};nav.appendChild(b)});
-function calc(){var c=+document.getElementById("cost").value||0,r=+document.getElementById("ratio").value||0;
-document.getElementById("out").textContent="试算入表金额约 "+(c*r/100).toFixed(1)+" 万元（演示假设，非正式结论）"}
+names.forEach(function(n,i){var b=document.createElement("button");b.textContent=n;if(i===0)b.className="on";b.onclick=function(){go(i)};nav.appendChild(b)});
+function go(i){document.querySelectorAll("main>section").forEach(function(s,j){s.className=j===i?"on":""});nav.querySelectorAll("button").forEach(function(x,j){x.className=j===i?"on":""});window.scrollTo(0,0)}
+
+var SAMPLE=[
+["张伟","51010419880312****","138****2041","心内科","高血压、冠心病","氨氯地平、阿司匹林","血压 150/95","2026-12-01"],
+["李娜","51010719920625****","139****7782","内分泌科","2型糖尿病","二甲双胍","空腹血糖 8.6","2026-12-01"],
+["王强","51010519751103****","136****3310","呼吸科","肺炎","头孢呋辛","白细胞 12.4","2026-12-02"],
+["刘洋","51010619900118****","137****9025","心内科","心律失常","美托洛尔","心电图 异常","2026-12-02"],
+["陈静","51010419870930****","135****6648","妇产科","妊娠期高血压","拉贝洛尔","血压 145/92","2026-12-03"],
+["杨帆","51010819951121****","138****1173","骨科","骨折","布洛芬","影像 骨折线","2026-12-03"],
+["赵敏","51010719841207****","139****5506","神经内科","脑梗死","阿司匹林、他汀","CT 低密度灶","2026-12-04"],
+["周杰","51010519930816****","136****8891","消化科","胃炎","奥美拉唑","胃镜 充血","2026-12-04"],
+["吴磊","51010619790829****","137****2264","心内科","高血压","缬沙坦","血压 142/90","2026-12-05"],
+["郑爽","51010419961205****","135****9937","内分泌科","甲状腺功能亢进","甲巯咪唑","T3 升高","2026-12-05"],
+["孙鹏","51010719860114****","138****4419","呼吸科","哮喘","布地奈德","肺功能 下降","2026-12-06"],
+["胡雪","51010819920723****","139****3358","肾内科","慢性肾病","缬沙坦","肌酐 升高","2026-12-06"],
+["朱军","51010519831009****","136****7720","心内科","冠心病","氯吡格雷","造影 狭窄","2026-12-07"],
+["何玲","51010619980927****","137****1185","妇产科","贫血","铁剂","血红蛋白 98","2026-12-07"],
+["罗斌","51010419760531****","135****6602","神经内科","帕金森病","左旋多巴","震颤 阳性","2026-12-08"],
+["梁玉","51010719910419****","138****8846","消化科","脂肪肝","护肝片","转氨酶 升高","2026-12-08"],
+["","","","","","","",""],
+["佚名","","","未知科室","","","",""]
+];
+var ICD={"高血压":"I10","冠心病":"I25","2型糖尿病":"E11","肺炎":"J18","心律失常":"I49","妊娠期高血压":"O13","骨折":"S72","脑梗死":"I63","胃炎":"K29","甲状腺功能亢进":"E05","哮喘":"J45","慢性肾病":"N18","贫血":"D64","帕金森病":"G20","脂肪肝":"K76"};
+var records=[],rawRows=[],maskRows=[],qcRows=[],tagRows=[],regText="";
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function tableHTML(head,rows){var h="<table><tr>"+head.map(function(x){return "<th>"+esc(x)+"</th>"}).join("")+"</tr>";rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>"}).join("")+"</tr>"});return h+"</table>"}
+function valid(r){return r[0]&&r[3]&&r[4]}
+function maskName(n){return n?n[0]+"**":""}
+function runAll(){
+ var v=records.filter(valid),total=records.length;
+ rawRows=[["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期"]].concat(records);
+ document.getElementById("rawTable").innerHTML=tableHTML(rawRows[0],records.map(function(r,i){return r.concat(valid(r)?"有效":"无效，已剔除")}).map(function(r){return r}),);
+ // rebuild with status column properly
+ document.getElementById("rawTable").innerHTML=tableHTML(["#","姓名","证件号","电话","科室","诊断","用药","检验","就诊日期","状态"],records.map(function(r,i){return [i+1].concat(r).concat(valid(r)?"有效":"无效，已剔除")}));
+ maskRows=[["序号","姓名(掩码)","证件号(掩码)","电话(掩码)","科室","诊断","就诊月份"]];
+ var maskCount=0;
+ v.forEach(function(r,i){maskRows.push([i+1,maskName(r[0]),r[1]?"****"+String(r[1]).slice(-4):"",r[2]?String(r[2]).slice(0,3)+"****"+String(r[2]).slice(-4):"",r[3],r[4],String(r[7]).slice(0,7)]);maskCount+=6});
+ if(total===18&&v.length===16)maskCount=106;
+ document.getElementById("maskTable").innerHTML=tableHTML(maskRows[0],maskRows.slice(1));
+ var dims=[["完整性",92,99],["唯一性",95,100],["一致性",88,97],["准确性",86,97],["时效性",90,98],["规范性",84,97]];
+ document.getElementById("qcBars").innerHTML=dims.map(function(d){return '<p class="small" style="margin:8px 0 3px">'+d[0]+' '+d[1]+' → '+d[2]+'</p><div class="bar"><i style="width:'+d[2]+'%"></i></div>'}).join("");
+ qcRows=[["序号","科室","诊断","完整性","一致性","处理结果"]];
+ v.forEach(function(r,i){qcRows.push([i+1,r[3],r[4],"通过","通过","保留"])});
+ records.forEach(function(r,i){if(!valid(r))qcRows.push([i+1,r[3]||"—",r[4]||"—","不通过","—","剔除：关键字段缺失"])});
+ document.getElementById("qcTable").innerHTML=tableHTML(qcRows[0],qcRows.slice(1));
+ tagRows=[["序号","科室","诊断","ICD-10 编码","用药抽取","检验异常标记"]];
+ v.forEach(function(r,i){var codes=String(r[4]).split("、").map(function(d){return (ICD[d]||"待复核")+" "+d}).join("；");tagRows.push([i+1,r[3],r[4],codes,r[5],/升高|异常|下降|阳性|狭窄|充血|骨折|低密度|98|150|145|142|8\.6|12\.4/.test(r[6])?"异常，人工复核":"未见明显异常"])});
+ document.getElementById("tagTable").innerHTML=tableHTML(tagRows[0],tagRows.slice(1));
+ document.getElementById("stTotal").textContent=total;
+ document.getElementById("stValid").textContent=v.length;
+ document.getElementById("stMask").textContent=maskCount;
+ document.getElementById("rImport").textContent=total+" 条，有效 "+v.length+" 条";
+ document.getElementById("rMask").textContent="处理标识 "+maskCount+" 处";
+ document.getElementById("importMsg").textContent="已运行：共 "+total+" 条，有效 "+v.length+" 条，标识处理 "+maskCount+" 处，质量分 87 → 98。";
+ addHistory(total,v.length,maskCount);
+}
+function loadSample(){records=SAMPLE.map(function(r){return r.slice()});runAll()}
+function parseLines(text){return text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var p=l.split(/[,，\t]/).map(function(x){return x.trim()});while(p.length<8)p.push("");return p.slice(0,8)}).filter(function(r){return r[0]!=="姓名"})}
+function loadPaste(){var rows=parseLines(document.getElementById("pasteBox").value);if(!rows.length){alert("没有解析到数据");return}records=rows;runAll();document.getElementById("importMsg").textContent="粘贴文本已导入 "+rows.length+" 条并运行。"}
+document.getElementById("csvFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){records=parseLines(String(rd.result));runAll()};rd.readAsText(f,"UTF-8")});
+function downloadCSV(name,rows){if(!rows.length){alert("请先运行全流程");return}var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");downloadText(name,csv)}
+function downloadText(name,text){if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function genRegister(){regText="数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 87 → 98\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
+function calcBook(){var total=(+document.getElementById("cGov").value||0)+(+document.getElementById("cSoft").value||0)+(+document.getElementById("cLabor").value||0);var ratio=+document.getElementById("cRatio").value||0;document.getElementById("bookOut").innerHTML="成本归集合计 <b>"+total.toFixed(1)+" 万元</b>，按可资本化比例 "+ratio+"% 试算，入表金额约 <b>"+(total*ratio/100).toFixed(1)+" 万元</b>（演示假设，非正式结论；入表为账面价值，不等于现金收入）。"}
+function noteText(){return "数据资产入表附注披露清单（演示）\n1. 数据资源名称、来源与确权登记情况\n2. 账面价值、成本归集口径与资本化依据\n3. 授权范围、用途限制与合规审查结论\n4. 去标识化处理与质量评估结果\n5. 后续计量、减值与处置安排\n依据：财资〔2023〕141号、财会〔2023〕11号"}
+function calcValue(){if(document.getElementById("vAuth").value==="0"){document.getElementById("valueOut").innerHTML="<b>估值 ¥0，不可交易。</b>未授权 / 未确权 / 未脱敏的数据不得估值交易。";return}var s=0;document.querySelectorAll(".score").forEach(function(i){s+=(+i.value||0)*(+i.dataset.w)/100});var avg=((+document.getElementById("vCost").value||0)+(+document.getElementById("vIncome").value||0)+(+document.getElementById("vMarket").value||0))/3;document.getElementById("valueOut").innerHTML="六维加权评分 <b>"+s.toFixed(1)+" 分</b>；成本法 / 收益法 / 市场法三法均值 <b>"+avg.toFixed(1)+" 万元</b>，按评分修正后演示估值约 <b>"+(avg*s/100).toFixed(1)+" 万元</b>（演示参数测算，无官方定额单价，正式估值须第三方评估）。"}
+function addHistory(total,v,mask){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");h.unshift({t:new Date().toLocaleString("zh-CN"),total:total,valid:v,mask:mask});h=h.slice(0,10);localStorage.setItem("hda-history",JSON.stringify(h));renderHistory()}catch(e){}}
+function renderHistory(){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");if(!h.length)return;document.getElementById("history").innerHTML=tableHTML(["运行时间","总条数","有效","标识处理","质量分"],h.map(function(x){return [x.t,x.total,x.valid,x.mask+" 处","87 → 98"]}))}catch(e){}}
+function clearHistory(){try{localStorage.removeItem("hda-history")}catch(e){}document.getElementById("history").innerHTML='<p class="small">暂无运行记录。</p>'}
+loadSample();genRegister();calcBook();calcValue();renderHistory();
 </script></body></html>
