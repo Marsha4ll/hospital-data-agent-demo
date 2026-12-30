@@ -60,7 +60,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 </div>
 <div class="panel"><h3 style="margin-top:0">全流程进度</h3><p class="small">五步治理流程 + 数据入表模块 · 点步骤进入对应模块</p>
 <div class="scroll"><table><tr><th>步骤</th><th>内容</th><th>依据</th><th>状态</th></tr>
-<tr><td>1 数据导入</td><td>CSV 导入 / 文本粘贴，字段识别与登记</td><td>GB/T 35273-2020</td><td>可运行</td></tr>
+<tr><td>1 数据导入</td><td>CSV / Excel 导入 / 文本粘贴，字段映射确认与登记</td><td>GB/T 35273-2020</td><td>可运行</td></tr>
 <tr><td>2 脱敏去标识</td><td>直接标识符掩码与泛化</td><td>GB/T 37964-2019 · GB/T 35273-2020</td><td>可运行</td></tr>
 <tr><td>3 清洗质控</td><td>六维质量评价与问题处理</td><td>GB/T 36344-2018 六维</td><td>可运行</td></tr>
 <tr><td>4 结构化标注</td><td>诊断映射疾病分类编码</td><td>GB/T 14396 / ICD-10</td><td>可运行</td></tr>
@@ -69,7 +69,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 </table></div></div>
 <div class="panel"><h3 style="margin-top:0">各环节结果</h3><div class="scroll"><table>
 <tr><th>环节</th><th>做法</th><th>依据</th><th>演示结果</th></tr>
-<tr><td>导入</td><td>模拟病历批量导入，也可导入自己的 CSV 或粘贴文本</td><td>—</td><td id="rImport">18 条，有效 16 条</td></tr>
+<tr><td>导入</td><td>模拟病历批量导入，也可导入自己的 CSV / Excel 或粘贴文本，先做字段映射确认</td><td>—</td><td id="rImport">18 条，有效 16 条</td></tr>
 <tr><td>脱敏去标识</td><td>姓名、证件号、电话等掩码/泛化，逐条处理</td><td>GB/T 37964-2019、GB/T 35273-2020</td><td id="rMask">处理标识 106 处</td></tr>
 <tr><td>清洗质控</td><td>完整性、唯一性、一致性、时效性等六维打分</td><td>GB/T 36344-2018</td><td id="rQuality">质量分 85 → 91</td></tr>
 <tr><td>结构化标注</td><td>诊断编码映射、用药与检验字段抽取（规则版）</td><td>GB/T 14396 / ICD-10</td><td id="rIcd">标准诊断 16 类</td></tr>
@@ -97,15 +97,33 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <button class="btn" onclick="runAll()" style="width:100%;margin-top:14px">一键运行全流程</button></div>
 <div class="panel"><h3 style="margin-top:0">第1步 · 导入数据 <span class="small">GB/T 35273-2020</span></h3>
 <div class="note ok"><b>本步依据</b><br>GB/T 35273-2020《信息安全技术 个人信息安全规范》——个人信息处理：最小必要、授权同意、安全保护。当前载入演示数据 18 条，也可以导入自己的 CSV 跑同一条流水线（表头用中文：姓名、身份证号、手机号、住址、性别、年龄、科室、诊断、用药、检验、血压、就诊日期）。演示环境请勿导入真实患者数据。</div>
-<p>内置 18 条模拟病历（有效 16 条）。也可以导入自己的 CSV，或粘贴文本逐行解析；导入数据只在本页本地处理，不上传。</p>
+<p>内置 18 条模拟病历（有效 16 条）。也可以导入自己的 CSV、Excel（.xlsx，浏览器本地解析不上传），或粘贴文本；三种方式都先进入字段映射确认：别名自动匹配，未映射列明确列出，可手动映射或保留为扩展字段，关键字段未映射时拦截，确认后才运行流水线。导入数据只在本页本地处理，不上传。</p>
 <button class="btn" onclick="loadSample()">载入内置模拟病历</button>
-<label>导入 CSV 文件（表头可含：姓名,证件号,电话,科室,诊断,用药,检验,就诊日期）</label>
-<input type="file" id="csvFile" accept=".csv,text/csv">
-<label>或粘贴文本（每行一条，逗号分隔，字段顺序同上）</label>
-<textarea id="pasteBox" placeholder="张三,5101**********1234,138****0000,心内科,高血压,氨氯地平,血压 150/95,2026-12-01"></textarea>
-<button class="ghost" onclick="loadPaste()">解析粘贴文本</button>
+<label>导入 CSV / Excel 文件（.csv / .xlsx，首行为表头；表头可用别名，如患者姓名、身份证号、手机号、就诊科室、主要诊断）</label>
+<input type="file" id="csvFile" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+<label>或粘贴文本（首行表头，逗号/制表符分隔；无表头时按列1、列2…进入映射）</label>
+<textarea id="pasteBox" placeholder="患者姓名,身份证号,手机号,就诊科室,主要诊断,用药,检验结果,就诊日期&#10;张三,5101**********1234,138****0000,心内科,高血压,氨氯地平,血压 150/95,2026-12-01"></textarea>
+<button class="ghost" onclick="loadPaste()">解析粘贴文本并映射</button>
 <button class="btn" onclick="runAll()">一键运行全流程</button>
-<p id="importMsg" class="small"></p></div>
+<p id="importMsg" class="small"></p>
+<div id="mapPanel" style="display:none;border:2px solid #123a6d;padding:14px;margin-top:14px;background:#f7f9fc">
+<h3 style="margin-top:0">字段映射确认 <span class="small" id="mapSource"></span></h3>
+<p class="small">源列按别名自动匹配目标字段；未自动匹配的列在下方明确列出，请手动选择目标字段，或保留为扩展字段（随记录保留、进导入记录下载），或不导入。关键字段（姓名、科室、诊断，且证件号/就诊号至少一项）未映射时不能确认导入。</p>
+<div class="scroll" id="mapTable"></div>
+<p id="mapWarn" style="color:#c0392b;font-weight:bold;font-size:14px"></p>
+<h3>映射后预览（前 5 行）</h3>
+<div class="scroll" id="mapPreview"></div>
+<div class="grid" style="margin-top:12px">
+<div><label>映射模板名称</label><input id="tplName" placeholder="如：HIS导出格式" style="width:100%"></div>
+<div><label>已保存模板（本机 localStorage）</label><select id="tplSel" style="width:100%"></select></div>
+</div>
+<button class="ghost" onclick="saveTemplate()">保存为模板</button>
+<button class="ghost" onclick="loadTemplate()">套用模板</button>
+<button class="ghost" onclick="deleteTemplate()">删除模板</button>
+<br>
+<button class="btn" id="mapConfirm" onclick="confirmImport()">确认映射并运行流水线</button>
+<button class="ghost" onclick="cancelImport()">取消导入</button>
+</div></div>
 
 <div class="panel" id="rawPanel"><h3 style="margin-top:0">原始记录（模拟）</h3><div class="scroll" id="rawTable"></div>
 <button class="ghost" onclick="downloadCSV('导入记录.csv',rawRows)">下载导入记录 CSV</button></div>
@@ -318,7 +336,7 @@ function computeRisk(){var groups={};
 function renderRisk(v){
  var diagCount={};v.forEach(function(r){String(r[4]).split("、").forEach(function(d){diagCount[d]=(diagCount[d]||0)+1})});
  riskItems=v.map(function(r,i){var rare=String(r[4]).split("、").some(function(d){return diagCount[d]===1});
-  return {i:i+1,hash:hashVisit(r,i),band:ageBand(r[1],r[7]),gender:"未提供",dept:r[3],month:String(r[7]||"").slice(0,7)||"未知",rare:rare,diag:scanFreeText(r[4]),level:0,suppressed:false}});
+  return {i:i+1,hash:hashVisit(r,i),band:(r[10]!=null&&r[10]!==""&&!isNaN(+r[10]))?(Math.floor(+r[10]/10)*10)+"-"+(Math.floor(+r[10]/10)*10+9)+"岁":ageBand(r[1],r[7]),gender:(r[9]==="男"||r[9]==="女")?r[9]:"未提供",dept:r[3],month:String(r[7]||"").slice(0,7)||"未知",rare:rare,diag:scanFreeText(r[4]),level:0,suppressed:false}});
  disposeStack=[];disposeLogs=[];
  paintRisk();
 }
@@ -427,7 +445,7 @@ function codeCheck(hits,unrec){
  return issues}
 function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治理流水线","拒绝：只读审计员无运行权限");return}
  var v=records.filter(valid),total=records.length;
- rawRows=[["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期"]].concat(records);
+ rawRows=[["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期","就诊号","性别","年龄","住址"].concat(extHeaders)].concat(records.map(function(r,i){var row=[];for(var k=0;k<12;k++)row.push(r[k]==null?"":r[k]);return row.concat(extRecords[i]||[])}));
  document.getElementById("rawTable").innerHTML=tableHTML(rawRows[0],records.map(function(r,i){return r.concat(valid(r)?"有效":"无效，已剔除")}).map(function(r){return r}),);
  // rebuild with status column properly
  document.getElementById("rawTable").innerHTML=tableHTML(["#","姓名","证件号","电话","科室","诊断","用药","检验","就诊日期","状态"],records.map(function(r,i){return [i+1].concat(r).concat(valid(r)?"有效":"无效，已剔除")}));
@@ -510,10 +528,232 @@ function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治
  document.getElementById("importMsg").textContent="已运行：共 "+total+" 条，有效 "+v.length+" 条，标识处理 "+maskCount+" 处，质量分 "+qualityBefore+" → "+qualityAfter+"。";
  addHistory(total,v.length,maskCount);if(!booting)logAudit("运行流水线","共 "+total+" 条，有效 "+v.length+" 条","成功");
 }
-function loadSample(){if(role==="auditor"&&!booting){logAudit("导入","内置模拟病历","拒绝：只读审计员无导入权限");return}records=SAMPLE.map(function(r){return r.slice()});if(!booting)logAudit("导入","内置模拟病历 "+records.length+" 条","成功");runAll()}
-function parseLines(text){return text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var p=l.split(/[,，\t]/).map(function(x){return x.trim()});while(p.length<8)p.push("");return p.slice(0,9)}).filter(function(r){return r[0]!=="姓名"})}
-function loadPaste(){var rows=parseLines(document.getElementById("pasteBox").value);if(!rows.length){alert("没有解析到数据");return}records=rows;logAudit("导入","粘贴文本 "+rows.length+" 条","成功");runAll();document.getElementById("importMsg").textContent="粘贴文本已导入 "+rows.length+" 条并运行。"}
-document.getElementById("csvFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){records=parseLines(String(rd.result));logAudit("导入","CSV 文件 "+records.length+" 条","成功");runAll()};rd.readAsText(f,"UTF-8")});
+function loadSample(){if(role==="auditor"&&!booting){logAudit("导入","内置模拟病历","拒绝：只读审计员无导入权限");return}records=SAMPLE.map(function(r){return r.slice()});extHeaders=[];extRecords=[];if(!booting)logAudit("导入","内置模拟病历 "+records.length+" 条","成功");runAll()}
+/* ===== 字段映射与 Excel 导入 ===== */
+var TARGET_FIELDS=[
+ {key:"name",label:"姓名",idx:0,req:true,aliases:["姓名","患者姓名","病人姓名","患者","病人","name"]},
+ {key:"idcard",label:"证件号",idx:1,aliases:["证件号","身份证号","身份证","证件号码","身份证号码","idcard"]},
+ {key:"phone",label:"电话",idx:2,aliases:["电话","手机号","手机","联系电话","联系方式","phone","mobile"]},
+ {key:"dept",label:"科室",idx:3,req:true,aliases:["科室","就诊科室","部门","科别","dept"]},
+ {key:"diag",label:"诊断",idx:4,req:true,aliases:["诊断","诊断名称","主要诊断","出院诊断","入院诊断","疾病名称","diag"]},
+ {key:"med",label:"用药",idx:5,aliases:["用药","药品","用药名称","医嘱用药","药物","med"]},
+ {key:"lab",label:"检验",idx:6,aliases:["检验","检验结果","检查结果","检验项目","检查","lab"]},
+ {key:"date",label:"就诊日期",idx:7,aliases:["就诊日期","入院日期","就诊时间","入院时间","日期","date"]},
+ {key:"visit",label:"就诊号",idx:8,aliases:["就诊号","住院号","门诊号","病案号","就诊id","visit"]},
+ {key:"gender",label:"性别",idx:9,aliases:["性别","gender","sex"]},
+ {key:"age",label:"年龄",idx:10,aliases:["年龄","age"]},
+ {key:"address",label:"住址",idx:11,aliases:["住址","地址","家庭住址","现住址","address"]}
+];
+var extHeaders=[],extRecords=[],pendingImport=null;
+function normHead(h){return String(h==null?"":h).replace(/[\s　]/g,"").replace(/[（(].*?[)）]/g,"").toLowerCase()}
+function matchTarget(head){
+ var n=normHead(head);if(!n)return "";
+ for(var i=0;i<TARGET_FIELDS.length;i++)if(TARGET_FIELDS[i].aliases.some(function(a){return normHead(a)===n}))return TARGET_FIELDS[i].key;
+ for(var j=0;j<TARGET_FIELDS.length;j++)if(TARGET_FIELDS[j].aliases.some(function(a){var na=normHead(a);return na.length>=2&&(n.indexOf(na)>=0||na.indexOf(n)>=0)}))return TARGET_FIELDS[j].key;
+ return "";
+}
+function parseDelimited(text){
+ text=String(text||"").replace(/^\ufeff/,"");
+ var firstLine=(text.split(/\r?\n/)[0]||"");
+ var delim=firstLine.indexOf("\t")>=0?"\t":(firstLine.split(";").length>firstLine.split(",").length?";":",");
+ var rows=[],row=[],cell="",inQ=false;
+ for(var i=0;i<text.length;i++){var c=text[i];
+  if(inQ){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else inQ=false}else cell+=c}
+  else if(c==='"')inQ=true;
+  else if(c===delim){row.push(cell.trim());cell=""}
+  else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell.trim());cell="";if(row.some(function(x){return x!==""}))rows.push(row);row=[]}
+  else cell+=c;}
+ row.push(cell.trim());if(row.some(function(x){return x!==""}))rows.push(row);
+ return rows;
+}
+function rowsToImport(rows,source){
+ rows=rows.filter(function(r){return r.some(function(c){return String(c).trim()!==""})});
+ if(!rows.length){alert("没有解析到数据");return}
+ var matched=rows[0].filter(function(h){return matchTarget(h)}).length;
+ var headers,data;
+ if(matched>=2){headers=rows[0].map(function(h,i){return String(h).trim()||("列"+(i+1))});data=rows.slice(1)}
+ else{var w=Math.max.apply(null,rows.map(function(r){return r.length}));headers=[];for(var i=0;i<w;i++)headers.push("列"+(i+1));data=rows}
+ if(!data.length){alert("只有表头，没有数据行");return}
+ var used={},mapping=headers.map(function(h){var t=matchTarget(h);if(t&&used[t])t="";if(t)used[t]=1;return t});
+ pendingImport={source:source,headers:headers,rows:data,mapping:mapping};
+ renderMapping();
+ document.getElementById("mapPanel").scrollIntoView({behavior:"smooth"});
+}
+function mapOptions(sel){
+ var h='<option value=""'+(sel===""?" selected":"")+'>— 未映射（待选择）—</option>';
+ TARGET_FIELDS.forEach(function(f){h+='<option value="'+f.key+'"'+(sel===f.key?" selected":"")+'>'+f.label+(f.req?"（关键）":"")+"</option>"});
+ h+='<option value="ext"'+(sel==="ext"?" selected":"")+'>保留为扩展字段</option>';
+ h+='<option value="ignore"'+(sel==="ignore"?" selected":"")+'>不导入</option>';
+ return h;
+}
+function mappingProblems(){
+ var p=pendingImport,probs=[],seen={};
+ p.mapping.forEach(function(m,i){if(m&&m!=="ext"&&m!=="ignore"){if(seen[m])probs.push("目标字段「"+TARGET_FIELDS.filter(function(f){return f.key===m})[0].label+"」被多列映射");seen[m]=1}});
+ TARGET_FIELDS.forEach(function(f){if(f.req&&!seen[f.key])probs.push("关键字段未映射："+f.label)});
+ if(!seen.idcard&&!seen.visit)probs.push("关键字段未映射：证件号 / 就诊号至少一项");
+ var unmapped=p.headers.filter(function(h,i){return !p.mapping[i]});
+ if(unmapped.length)probs.push("未映射列（请手动映射、保留扩展或不导入）："+unmapped.join("、"));
+ return probs;
+}
+function renderMapping(){
+ var p=pendingImport;if(!p)return;
+ document.getElementById("mapPanel").style.display="";
+ document.getElementById("mapSource").textContent="来源："+p.source+"，共 "+p.rows.length+" 行、"+p.headers.length+" 列";
+ var html="<table><tr><th>源列</th><th>示例值</th><th>映射到目标字段</th><th>状态</th></tr>";
+ p.headers.forEach(function(h,i){
+  var auto=matchTarget(h)&&p.mapping[i]===matchTarget(h);
+  var status=!p.mapping[i]?'<span style="color:#c0392b;font-weight:bold">未映射</span>':(p.mapping[i]==="ext"?"保留扩展字段":p.mapping[i]==="ignore"?"不导入":auto?"别名自动匹配":"手动映射");
+  html+="<tr><td>"+esc(h)+"</td><td>"+esc(p.rows[0][i]==null?"":p.rows[0][i])+'</td><td><select onchange="setMapping('+i+',this.value)">'+mapOptions(p.mapping[i])+"</select></td><td>"+status+"</td></tr>";
+ });
+ document.getElementById("mapTable").innerHTML=html+"</table>";
+ var probs=mappingProblems();
+ document.getElementById("mapWarn").textContent=probs.length?("⚠ "+probs.join("；")):"映射完整，可以确认导入。";
+ document.getElementById("mapWarn").style.color=probs.length?"#c0392b":"#2e7d32";
+ document.getElementById("mapConfirm").disabled=probs.length>0||role==="auditor";
+ renderMapPreview();renderTemplates();
+ if(typeof applyRole==="function")applyRole();
+}
+function setMapping(i,v){pendingImport.mapping[i]=v;renderMapping()}
+function mappedRecords(){
+ var p=pendingImport,extIdx=[];
+ p.mapping.forEach(function(m,i){if(m==="ext")extIdx.push(i)});
+ var recs=p.rows.map(function(row){var r=[];for(var k=0;k<12;k++)r.push("");
+  p.mapping.forEach(function(m,i){if(!m||m==="ext"||m==="ignore")return;
+   var f=TARGET_FIELDS.filter(function(x){return x.key===m})[0];
+   r[f.idx]=String(row[i]==null?"":row[i]).trim()});
+  return r});
+ var exts=p.rows.map(function(row){return extIdx.map(function(i){return String(row[i]==null?"":row[i]).trim()})});
+ return{recs:recs,extHeaders:extIdx.map(function(i){return p.headers[i]}),exts:exts};
+}
+function renderMapPreview(){
+ var m=mappedRecords();
+ var head=["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期","就诊号","性别","年龄","住址"].concat(m.extHeaders);
+ var rows=m.recs.slice(0,5).map(function(r,i){return r.concat(m.exts[i])});
+ document.getElementById("mapPreview").innerHTML=tableHTML(head,rows);
+}
+function confirmImport(){
+ if(role==="auditor"){logAudit("导入","字段映射确认","拒绝：只读审计员无导入权限");return}
+ var probs=mappingProblems();
+ if(probs.length){alert("不能导入："+probs.join("；"));logAudit("导入",pendingImport.source,"拒绝："+probs.join("；"));return}
+ var m=mappedRecords();
+ records=m.recs;extHeaders=m.extHeaders;extRecords=m.exts;
+ var src=pendingImport.source,n=records.length;
+ pendingImport=null;document.getElementById("mapPanel").style.display="none";
+ logAudit("导入",src+" "+n+" 条（字段映射确认"+(extHeaders.length?"，扩展字段："+extHeaders.join("、"):"")+"）","成功");
+ runAll();
+ document.getElementById("importMsg").textContent=src+" 已映射导入 "+n+" 条并运行"+(extHeaders.length?"，保留扩展字段："+extHeaders.join("、")+"。":"。");
+}
+function cancelImport(){if(pendingImport)logAudit("导入",pendingImport.source,"取消映射导入");pendingImport=null;document.getElementById("mapPanel").style.display="none"}
+function getTemplates(){try{return JSON.parse(localStorage.getItem("hda-mapping-templates")||"{}")}catch(e){return{}}}
+function renderTemplates(){
+ var sel=document.getElementById("tplSel");if(!sel)return;
+ var names=Object.keys(getTemplates());
+ sel.innerHTML=names.length?names.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+"</option>"}).join(""):'<option value="">（暂无模板）</option>';
+}
+function saveTemplate(){
+ if(!pendingImport)return;
+ var name=document.getElementById("tplName").value.trim();
+ if(!name){alert("先填模板名称");return}
+ var t=getTemplates(),map={};
+ pendingImport.headers.forEach(function(h,i){map[h]=pendingImport.mapping[i]});
+ t[name]=map;
+ try{localStorage.setItem("hda-mapping-templates",JSON.stringify(t))}catch(e){}
+ renderTemplates();document.getElementById("tplSel").value=name;
+ logAudit("导入","保存映射模板「"+name+"」","成功");alert("模板「"+name+"」已保存到本机。");
+}
+function loadTemplate(){
+ if(!pendingImport)return;
+ var name=document.getElementById("tplSel").value,t=getTemplates();
+ if(!name||!t[name]){alert("没有可套用的模板");return}
+ pendingImport.mapping=pendingImport.headers.map(function(h){return t[name][h]!=null?t[name][h]:pendingImport.mapping[pendingImport.headers.indexOf(h)]});
+ renderMapping();logAudit("导入","套用映射模板「"+name+"」","成功");
+}
+function deleteTemplate(){
+ var name=document.getElementById("tplSel").value,t=getTemplates();
+ if(!name||!t[name])return;
+ delete t[name];
+ try{localStorage.setItem("hda-mapping-templates",JSON.stringify(t))}catch(e){}
+ renderTemplates();logAudit("导入","删除映射模板「"+name+"」","成功");
+}
+function loadPaste(){
+ if(role==="auditor"){logAudit("导入","粘贴文本","拒绝：只读审计员无导入权限");return}
+ rowsToImport(parseDelimited(document.getElementById("pasteBox").value),"粘贴文本");
+}
+/* --- Excel .xlsx 本地解析：ZIP + 浏览器原生 DecompressionStream，无外部库 --- */
+function xmlText(s){return String(s||"").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&#(\d+);/g,function(m,c){return String.fromCharCode(+c)}).replace(/&amp;/g,"&")}
+function zipEntries(buf){
+ var dv=new DataView(buf),u8=new Uint8Array(buf),eocd=-1;
+ for(var i=buf.byteLength-22;i>=0&&i>buf.byteLength-66000;i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error("不是有效的 xlsx 文件");
+ var count=dv.getUint16(eocd+10,true),off=dv.getUint32(eocd+16,true),entries={};
+ for(var n=0;n<count;n++){
+  var nameLen=dv.getUint16(off+28,true),extraLen=dv.getUint16(off+30,true),commentLen=dv.getUint16(off+32,true);
+  var name=new TextDecoder().decode(u8.subarray(off+46,off+46+nameLen));
+  entries[name]={method:dv.getUint16(off+10,true),compSize:dv.getUint32(off+20,true),localOff:dv.getUint32(off+42,true)};
+  off+=46+nameLen+extraLen+commentLen;
+ }
+ return{entries:entries,dv:dv,u8:u8};
+}
+function zipRead(z,name){
+ var e=z.entries[name];if(!e)return Promise.resolve(null);
+ var lo=e.localOff,nameLen=z.dv.getUint16(lo+26,true),extraLen=z.dv.getUint16(lo+28,true);
+ var start=lo+30+nameLen+extraLen,data=z.u8.subarray(start,start+e.compSize);
+ if(e.method===0)return Promise.resolve(new TextDecoder().decode(data));
+ if(e.method!==8||typeof DecompressionStream==="undefined")return Promise.reject(new Error("浏览器不支持本地解压该 Excel，请换新版浏览器或另存为 CSV"));
+ var stream=new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+ return new Response(stream).text();
+}
+function excelDate(serial){
+ var d=new Date(Math.round((serial-25569)*86400000));
+ if(isNaN(d))return String(serial);
+ return d.getUTCFullYear()+"-"+("0"+(d.getUTCMonth()+1)).slice(-2)+"-"+("0"+d.getUTCDate()).slice(-2);
+}
+function parseXlsx(buf){
+ var z=zipEntries(buf);
+ var sheetName=z.entries["xl/worksheets/sheet1.xml"]?"xl/worksheets/sheet1.xml":Object.keys(z.entries).filter(function(n){return /^xl\/worksheets\/sheet\d+\.xml$/.test(n)}).sort()[0];
+ if(!sheetName)throw new Error("xlsx 中没有工作表");
+ return Promise.all([zipRead(z,"xl/sharedStrings.xml"),zipRead(z,"xl/styles.xml"),zipRead(z,sheetName)]).then(function(parts){
+  var shared=[];
+  if(parts[0]){var sis=parts[0].match(/<si>[\s\S]*?<\/si>/g)||[];shared=sis.map(function(si){return xmlText(si)})}
+  var dateStyles={};
+  if(parts[1]){
+   var custom={};(parts[1].match(/<numFmt [^>]*>/g)||[]).forEach(function(t){var id=/numFmtId="(\d+)"/.exec(t),code=/formatCode="([^"]*)"/.exec(t);if(id&&code)custom[id[1]]=code[1]});
+   var xfs=/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/.exec(parts[1]);
+   if(xfs)(xfs[1].match(/<xf [^>]*>/g)||[]).forEach(function(t,i){var id=/numFmtId="(\d+)"/.exec(t);if(!id)return;var n=+id[1];
+    if((n>=14&&n<=22)||(n>=27&&n<=36)||(n>=45&&n<=47)||n===50||n===57||/[ymd]/i.test(custom[id[1]]||""))dateStyles[i]=1});
+  }
+  var rows=[],rowMatches=parts[2].match(/<row[^>]*>[\s\S]*?<\/row>/g)||[];
+  rowMatches.forEach(function(rowXml){
+   var cells={},maxCol=-1,cellMatches=rowXml.match(/<c [^>]*\/>|<c [^>]*>[\s\S]*?<\/c>/g)||[];
+   cellMatches.forEach(function(cx){
+    var ref=/r="([A-Z]+)\d+"/.exec(cx);if(!ref)return;
+    var col=0;for(var i=0;i<ref[1].length;i++)col=col*26+(ref[1].charCodeAt(i)-64);col--;
+    var type=(/t="([^"]*)"/.exec(cx)||[])[1]||"",style=(/s="(\d+)"/.exec(cx)||[])[1];
+    var vMatch=/<v>([\s\S]*?)<\/v>/.exec(cx),val="";
+    if(type==="inlineStr")val=xmlText(cx);
+    else if(vMatch){val=xmlText(vMatch[1]);
+     if(type==="s")val=shared[+val]!=null?shared[+val]:"";
+     else if(type==="b")val=val==="1"?"TRUE":"FALSE";
+     else if(style!=null&&dateStyles[+style]&&val!==""&&!isNaN(+val))val=excelDate(+val);}
+    cells[col]=val;if(col>maxCol)maxCol=col;
+   });
+   var row=[];for(var c=0;c<=maxCol;c++)row.push(cells[c]==null?"":cells[c]);
+   rows.push(row);
+  });
+  return rows;
+ });
+}
+document.getElementById("csvFile").addEventListener("change",function(e){
+ var f=e.target.files[0];if(!f)return;
+ if(role==="auditor"){logAudit("导入",f.name,"拒绝：只读审计员无导入权限");e.target.value="";return}
+ var isXlsx=/\.xlsx$/i.test(f.name);
+ var rd=new FileReader();
+ rd.onerror=function(){alert("文件读取失败")};
+ if(isXlsx){rd.onload=function(){parseXlsx(rd.result).then(function(rows){rowsToImport(rows,"Excel 文件 "+f.name)}).catch(function(err){alert("Excel 解析失败："+err.message);logAudit("导入","Excel 文件 "+f.name,"失败："+err.message)})};rd.readAsArrayBuffer(f)}
+ else{rd.onload=function(){rowsToImport(parseDelimited(String(rd.result)),"CSV 文件 "+f.name)};rd.readAsText(f,"UTF-8")}
+ e.target.value="";
+});
+/* ===== 字段映射与 Excel 导入结束 ===== */
 function downloadCSV(name,rows){if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!rows.length){alert("请先运行全流程");return}var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");logAudit("下载",name,"成功");downloadText(name,csv,true)}
 function downloadText(name,text,skipLog){if(!riskGatePass&&(name.indexOf("登记材料")>=0||name.indexOf("估值单")>=0)){logAudit("下载",name,"拒绝：再识别风险未达标，闸门未放行");alert("【未达标】再识别风险未处置，禁止下载。");return}if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!skipLog)logAudit("下载",name,"成功");if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
 function genRegister(){regText=(riskGatePass?"【已达标】再识别风险复评达标。\n":"【未达标】再识别风险 k<5 未处置，本材料不得对外提供，下载/复制已禁用。\n")+"数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 "+qualityBefore+" → "+qualityAfter+"\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
@@ -545,8 +785,9 @@ function applyRole(){
   if(b.id==="auditClear"){b.disabled=role!=="admin";return}
   if(oc.indexOf("go(")===0||b.closest("nav")){b.disabled=false;return}
   if((b.id==="regDl"||b.id==="regCopy"||b.id==="valDl"||b.id==="valCopy")&&!riskGatePass){b.disabled=true;return}
+  if(b.id==="mapConfirm"){b.disabled=auditor||!pendingImport||mappingProblems().length>0;return}
   b.disabled=auditor;});
- document.querySelectorAll("#s1 input,#s1 textarea,#s2 input,#s2 select,#s3 input,#s3 select").forEach(function(el){el.disabled=auditor});
+ document.querySelectorAll("#s1 input,#s1 textarea,#s1 select,#s2 input,#s2 select,#s3 input,#s3 select").forEach(function(el){el.disabled=auditor});
  document.querySelectorAll("#s4 input,#s4 select").forEach(function(el){el.disabled=auditor||role==="governor"});
  document.getElementById("rawPanel").style.display=auditor?"none":"";
 }
