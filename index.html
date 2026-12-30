@@ -47,7 +47,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <div class="cards">
 <div class="card"><b id="stTotal">18</b><span>条 · 演示数据样本（7个科室）</span></div>
 <div class="card"><b id="stValid">16</b><span>条 · 治理后有效记录</span></div>
-<div class="card"><b id="stQuality">87 → 98</b><span>分 · 数据质量评分（百分制）</span></div>
+<div class="card"><b id="stQuality">85 → 91</b><span>分 · 数据质量评分（百分制）</span></div>
 <div class="card"><b id="stMask">106</b><span>处 · 个人标识信息（待脱敏）</span></div>
 </div>
 <div class="gate" id="gate0">【未达标】再识别风险未处置：登记材料与估值单下载/复制已禁用，须在治理模块完成再泛化/抑制并复评达标后放行。</div>
@@ -71,8 +71,8 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <tr><th>环节</th><th>做法</th><th>依据</th><th>演示结果</th></tr>
 <tr><td>导入</td><td>模拟病历批量导入，也可导入自己的 CSV 或粘贴文本</td><td>—</td><td id="rImport">18 条，有效 16 条</td></tr>
 <tr><td>脱敏去标识</td><td>姓名、证件号、电话等掩码/泛化，逐条处理</td><td>GB/T 37964-2019、GB/T 35273-2020</td><td id="rMask">处理标识 106 处</td></tr>
-<tr><td>清洗质控</td><td>完整性、唯一性、一致性、时效性等六维打分</td><td>GB/T 36344-2018</td><td id="rQuality">质量分 87 → 98</td></tr>
-<tr><td>结构化标注</td><td>诊断编码映射、用药与检验字段抽取（规则版）</td><td>GB/T 14396 / ICD-10</td><td>ICD 分类 12 类</td></tr>
+<tr><td>清洗质控</td><td>完整性、唯一性、一致性、时效性等六维打分</td><td>GB/T 36344-2018</td><td id="rQuality">质量分 85 → 91</td></tr>
+<tr><td>结构化标注</td><td>诊断编码映射、用药与检验字段抽取（规则版）</td><td>GB/T 14396 / ICD-10</td><td id="rIcd">标准诊断 16 类</td></tr>
 <tr><td>资产材料</td><td>登记材料、入表测算、估值辅助逐项生成，可下载</td><td>财资〔2023〕141号、财会〔2023〕11号、中评协〔2023〕17号</td><td>见登记 / 入表 / 估值模块</td></tr>
 </table></div></div>
 <div class="panel"><h3 style="margin-top:0">运行历史</h3>
@@ -126,15 +126,19 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <div class="note">风险分口径：逐条风险 = 1/k，总风险分 = 逐条风险均值 × 100，分越高再识别风险越大。本批为 16 条有效演示记录的小样本，组合唯一性高、k 值普遍偏低，结论为不可直接对外提供，须先再泛化（如年龄段放宽、科室归并、月份改季度）或抑制高风险记录，复评达标后再发布。</div></div>
 
 <div class="panel"><h3 style="margin-top:0">第 3 步 · 清洗质控（六维打分）</h3>
-<p class="small">依据 GB/T 36344-2018。质量分 <b id="qScore">87 → 98</b>；无效记录已剔除并说明原因。</p>
+<p class="small">依据 GB/T 36344-2018 六维框架。质量分 <b id="qScore">85 → 91</b>（保守口径：性别缺失、检验单位缺失、异常未复核、未识别项等未解决的问题在治理后仍扣分，不记满分）；无效记录已剔除并说明原因。另加诊断-性别/年龄逻辑校验、检验单位与参考范围校验、ICD 编码有效性校验。</p>
 <div id="qcBars"></div>
 <div class="scroll" id="qcTable" style="margin-top:12px"></div>
 <button class="ghost" onclick="downloadCSV('质控结果.csv',qcRows)">下载质控结果 CSV</button></div>
 
 <div class="panel"><h3 style="margin-top:0">第 4 步 · 结构化标注（规则版抽取）</h3>
-<p class="small">依据 GB/T 14396 / ICD-10：诊断映射 ICD 编码，抽取用药与检验异常项，供人工复核。本页为规则版抽取，不实时调用模型。</p>
+<p class="small">依据 GB/T 14396 / ICD-10：诊断词典 114 条（带 ICD-10 编码）、用药词典 128 种；含「排除/否认/未见/疑似/待排」的否定表述不标注，单列否定清单；未识别的诊断/用药单列清单并统计覆盖率，供人工复核。本页为规则版抽取，不实时调用模型。</p>
+<p id="tagCoverage"></p>
 <div class="scroll" id="tagTable"></div>
-<button class="ghost" onclick="downloadCSV('结构化标注.csv',tagRows)">下载标注结果 CSV</button></div>
+<h3>未识别清单（人工复核）</h3>
+<div class="scroll" id="unrecTable"></div>
+<button class="ghost" onclick="downloadCSV('结构化标注.csv',tagRows)">下载标注结果 CSV</button>
+<button class="ghost" onclick="downloadCSV('未识别清单.csv',unrecRows)">下载未识别清单 CSV</button></div>
 </section>
 
 <section id="s2"><h2><span style="color:#c0392b;font-size:13px">模块三</span> 资产登记</h2>
@@ -215,7 +219,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <tr><td>合规性</td><td>30</td><td><input class="score" data-w="30" type="number" value="90"></td><td>授权与确权完备程度</td></tr>
 <tr><td>去标识化</td><td>20</td><td><input class="score" id="scoreMask" data-w="20" type="number" value="95" readonly></td><td>标识处理与重识别风险</td></tr>
 <tr><td>登记状态</td><td>15</td><td><input class="score" data-w="15" type="number" value="85"></td><td>登记确权进度</td></tr>
-<tr><td>数据质量</td><td>15</td><td><input class="score" data-w="15" type="number" value="98"></td><td>质控评分</td></tr>
+<tr><td>数据质量</td><td>15</td><td><input class="score" id="scoreQuality" data-w="15" type="number" value="91" readonly></td><td>质控评分</td></tr>
 <tr><td>稀缺性</td><td>10</td><td><input class="score" data-w="10" type="number" value="70"></td><td>病种与时间跨度稀缺程度</td></tr>
 <tr><td>应用场景</td><td>10</td><td><input class="score" data-w="10" type="number" value="80"></td><td>科研、临床、管理等场景适配</td></tr>
 </table></div>
@@ -270,11 +274,14 @@ var SAMPLE=[
 ["朱军","51010519831009****","136****7720","心内科","冠心病","氯吡格雷","造影 狭窄","2026-12-07"],
 ["何玲","51010619980927****","137****1185","妇产科","贫血","铁剂","血红蛋白 98","2026-12-07"],
 ["罗斌","51010419760531****","135****6602","神经内科","帕金森病","左旋多巴","震颤 阳性","2026-12-08"],
-["梁玉","51010719910419****","138****8846","消化科","脂肪肝","护肝片","转氨酶 升高","2026-12-08"],
+["梁玉","51010719910419****","138****8846","消化科","脂肪肝、高脂血症","护肝片","转氨酶 升高","2026-12-08"],
 ["","","","","","","",""],
 ["佚名","","","未知科室","","","",""]
 ];
-var ICD={"高血压":"I10","冠心病":"I25","2型糖尿病":"E11","肺炎":"J18","心律失常":"I49","妊娠期高血压":"O13","骨折":"S72","脑梗死":"I63","胃炎":"K29","甲状腺功能亢进":"E05","哮喘":"J45","慢性肾病":"N18","贫血":"D64","帕金森病":"G20","脂肪肝":"K76"};
+var ICD={"高血压":"I10","冠心病":"I25","2型糖尿病":"E11","肺炎":"J18","心律失常":"I49","妊娠期高血压":"O13","骨折":"S72","脑梗死":"I63","胃炎":"K29","甲状腺功能亢进":"E05","哮喘":"J45","慢性肾病":"N18","贫血":"D64","帕金森病":"G20","脂肪肝":"K76","高脂血症":"E78","1型糖尿病":"E10","糖尿病":"E14","心力衰竭":"I50","心肌梗死":"I21","心绞痛":"I20","心房颤动":"I48","脑出血":"I61","短暂性脑缺血发作":"G45","癫痫":"G40","偏头痛":"G43","痴呆":"F03","抑郁症":"F32","焦虑症":"F41","失眠":"G47","慢性阻塞性肺疾病":"J44","支气管炎":"J40","肺结核":"A15","肺癌":"C34","呼吸衰竭":"J96","胸腔积液":"J90","胃溃疡":"K25","十二指肠溃疡":"K26","胃食管反流":"K21","胆囊炎":"K81","胆结石":"K80","胰腺炎":"K85","肝硬化":"K74","病毒性肝炎":"B19","乙型肝炎":"B18","肠梗阻":"K56","阑尾炎":"K35","结肠癌":"C18","胃癌":"C16","肝癌":"C22","肾结石":"N20","尿路感染":"N39","前列腺增生":"N40","肾衰竭":"N19","急性肾损伤":"N17","痛风":"M10","类风湿关节炎":"M06","骨关节炎":"M19","骨质疏松":"M81","腰椎间盘突出":"M51","颈椎病":"M47","甲状腺功能减退":"E03","甲状腺结节":"E04","肥胖":"E66","低钾血症":"E87","脱水":"E86","脓毒症":"A41","蜂窝织炎":"L03","湿疹":"L30","银屑病":"L40","荨麻疹":"L50","白内障":"H25","青光眼":"H40","糖尿病视网膜病变":"H36","中耳炎":"H66","鼻窦炎":"J32","扁桃体炎":"J03","上呼吸道感染":"J06","流感":"J11","新冠肺炎":"U07","子宫肌瘤":"D25","卵巢囊肿":"N83","盆腔炎":"N73","乳腺癌":"C50","宫颈癌":"C53","前列腺癌":"C61","膀胱癌":"C67","淋巴瘤":"C85","白血病":"C95","血小板减少":"D69","缺铁性贫血":"D50","心肌炎":"I40","心包炎":"I30","主动脉夹层":"I71","肺栓塞":"I26","深静脉血栓":"I82","静脉曲张":"I83","痔疮":"K64","腹股沟疝":"K40","烧伤":"T30","中毒":"T65","过敏性休克":"T78","低血糖":"E16","酮症酸中毒":"E14","高尿酸血症":"E79","电解质紊乱":"E87","营养不良":"E46","维生素D缺乏":"E55","睡眠呼吸暂停":"G47","眩晕":"R42","腹痛":"R10","胸痛":"R07","发热":"R50","咳嗽":"R05"};
+var MEDS=["氨氯地平", "硝苯地平", "缬沙坦", "氯沙坦", "厄贝沙坦", "替米沙坦", "贝那普利", "依那普利", "卡托普利", "美托洛尔", "比索洛尔", "阿替洛尔", "地高辛", "呋塞米", "氢氯噻嗪", "螺内酯", "硝酸甘油", "单硝酸异山梨酯", "阿司匹林", "氯吡格雷", "替格瑞洛", "华法林", "利伐沙班", "阿托伐他汀", "瑞舒伐他汀", "他汀", "非诺贝特", "二甲双胍", "格列美脲", "格列齐特", "阿卡波糖", "西格列汀", "达格列净", "恩格列净", "胰岛素", "甘精胰岛素", "门冬胰岛素", "拉贝洛尔", "甲巯咪唑", "丙硫氧嘧啶", "左甲状腺素", "布地奈德", "沙丁胺醇", "氨茶碱", "孟鲁司特", "头孢呋辛", "头孢克肟", "头孢曲松", "阿莫西林", "阿奇霉素", "左氧氟沙星", "莫西沙星", "甲硝唑", "万古霉素", "哌拉西林", "美罗培南", "奥美拉唑", "泮托拉唑", "雷贝拉唑", "多潘立酮", "莫沙必利", "蒙脱石散", "乳果糖", "布洛芬", "对乙酰氨基酚", "双氯芬酸", "塞来昔布", "曲马多", "吗啡", "地西泮", "艾司唑仑", "唑吡坦", "舍曲林", "氟西汀", "帕罗西汀", "文拉法辛", "奥氮平", "利培酮", "喹硫平", "丙戊酸钠", "卡马西平", "左乙拉西坦", "苯妥英钠", "左旋多巴", "普拉克索", "金刚烷胺", "多奈哌齐", "美金刚", "铁剂", "硫酸亚铁", "叶酸", "维生素B12", "维生素D", "碳酸钙", "阿仑膦酸钠", "别嘌醇", "非布司他", "秋水仙碱", "泼尼松", "甲泼尼龙", "地塞米松", "氢化可的松", "氯雷他定", "西替利嗪", "甘露醇", "碳酸氢钠", "氯化钾", "低分子肝素", "尿激酶", "阿替普酶", "尼莫地平", "氟桂利嗪", "倍他司汀", "复方丹参滴丸", "速效救心丸", "麝香保心丸", "熊去氧胆酸", "水飞蓟宾", "谷胱甘肽", "异甘草酸镁", "恩替卡韦", "替诺福韦", "利巴韦林", "奥司他韦", "阿昔洛韦", "氟康唑", "伊曲康唑", "两性霉素B"];
+var NEG_WORDS=["排除","否认","未见","疑似","待排"];
+var qualityBefore=85,qualityAfter=91,unrecRows=[];
 var records=[],rawRows=[],maskRows=[],qcRows=[],tagRows=[],riskRows=[],regText="",valueText="";
 var riskItems=[],riskGatePass=false,riskScoreVal=0,disposeStack=[],disposeLogs=[];
 function hashVisit(r,i){var src=String(r[8]||((r[1]||"")+"|"+(r[7]||"")+"|"+i));var h1=0x811c9dc5,h2=0x01000193;for(var j=0;j<src.length;j++){h1^=src.charCodeAt(j);h1=Math.imul(h1,0x01000193)>>>0;h2=Math.imul(h2^src.charCodeAt(j),0x85ebca6b)>>>0}return "VH-"+("0000000"+h1.toString(16)).slice(-8)+("0000000"+h2.toString(16)).slice(-8)}
@@ -367,6 +374,57 @@ function updateGate(){
  if(typeof genRegister==="function"&&records.length)genRegister();
  if(typeof calcValue==="function"&&document.getElementById("vAuth"))calcValue();
 }
+
+function splitTerms(t){return String(t||"").split(/[、，,；;\/]/).map(function(x){return x.trim()}).filter(Boolean)}
+function negated(seg,term){var idx=seg.indexOf(term);var pre=idx>=0?seg.slice(0,idx):seg;return NEG_WORDS.some(function(w){return pre.indexOf(w)>=0||seg.indexOf(w+term)>=0})}
+function annotateDiag(text){
+ var segs=splitTerms(text),hits=[],unrec=[],neg=[];
+ var terms=Object.keys(ICD).sort(function(a,b){return b.length-a.length});
+ segs.forEach(function(seg){var found=terms.filter(function(t){return seg.indexOf(t)>=0});
+  // drop terms contained in a longer matched term (e.g. 糖尿病 inside 2型糖尿病, 高血压 inside 妊娠期高血压)
+  found=found.filter(function(t){return !found.some(function(o){return o!==t&&o.indexOf(t)>=0})});
+  if(!found.length){unrec.push(seg);return}
+  found.forEach(function(t){if(negated(seg,t))neg.push(seg);else hits.push({term:t,code:ICD[t]})})});
+ return{hits:hits,unrec:unrec,neg:neg,total:segs.length}}
+function extractMeds(text){
+ var segs=splitTerms(text),hits=[],unrec=[],neg=[];
+ var terms=MEDS.slice().sort(function(a,b){return b.length-a.length});
+ segs.forEach(function(seg){var found=terms.filter(function(t){return seg.indexOf(t)>=0});
+  found=found.filter(function(t){return !found.some(function(o){return o!==t&&o.indexOf(t)>=0})});
+  if(!found.length){unrec.push(seg);return}
+  found.forEach(function(t){if(negated(seg,t))neg.push(seg);else hits.push(t)})});
+ return{hits:hits,unrec:unrec,neg:neg,total:segs.length}}
+function genderOf(r){var id=String(r[1]||"");if(/^\d{17}[\dXx]$/.test(id))return (+id[16]%2===1)?"男":"女";return "未知"}
+function ageOf(r){var m=String(r[1]||"").match(/^\d{6}(\d{4})/);if(!m)return null;var y=parseInt(String(r[7]||"").slice(0,4),10)||new Date().getFullYear();var a=y-(+m[1]);return (a>=0&&a<=120)?a:null}
+function logicCheck(r,diagHits){
+ var issues=[],g=genderOf(r),age=ageOf(r),names=diagHits.map(function(h){return h.term}).join("、");
+ var femaleOnly=/妊娠|子宫|卵巢|宫颈|盆腔炎/.test(names),maleOnly=/前列腺/.test(names);
+ if(femaleOnly&&g==="男")issues.push("诊断-性别冲突：女性相关诊断但性别为男");
+ if(maleOnly&&g==="女")issues.push("诊断-性别冲突：前列腺诊断但性别为女");
+ if(/妊娠/.test(names)&&age!==null&&(age<15||age>50))issues.push("诊断-年龄冲突：妊娠年龄"+age+"岁超出15-50");
+ if(/帕金森/.test(names)&&age!==null&&age<30)issues.push("诊断-年龄提示：帕金森病年龄"+age+"岁偏低，需复核");
+ if(/骨质疏松/.test(names)&&age!==null&&age<40)issues.push("诊断-年龄提示：骨质疏松年龄"+age+"岁偏低，需复核");
+ if(femaleOnly&&r[3]&&r[3].indexOf("妇")<0&&r[3].indexOf("产")<0)issues.push("诊断-科室提示：女性相关诊断科室为"+r[3]);
+ return{issues:issues,gender:g,age:age}}
+function labCheck(text){
+ var t=String(text||""),issues=[],abnormal=false,unitMissing=false;
+ var bp=t.match(/血压\s*(\d+)\/(\d+)/);
+ if(bp){if(+bp[1]>=140||+bp[2]>=90){abnormal=true;issues.push("血压"+bp[1]+"/"+bp[2]+"mmHg超参考(<140/90)")}unitMissing=true}
+ var glu=t.match(/空腹血糖\s*([\d.]+)/);
+ if(glu){if(+glu[1]<3.9||+glu[1]>6.1){abnormal=true;issues.push("空腹血糖"+glu[1]+"超参考(3.9-6.1mmol/L)")}if(t.indexOf("mmol")<0)unitMissing=true}
+ var wbc=t.match(/白细胞\s*([\d.]+)/);
+ if(wbc){if(+wbc[1]<4||+wbc[1]>10){abnormal=true;issues.push("白细胞"+wbc[1]+"超参考(4-10×10^9/L)")}if(t.indexOf("10^9")<0&&t.indexOf("×10")<0)unitMissing=true}
+ var hb=t.match(/血红蛋白\s*([\d.]+)/);
+ if(hb){if(+hb[1]<120||+hb[1]>160){abnormal=true;issues.push("血红蛋白"+hb[1]+"超参考(120-160g/L)")}if(t.indexOf("g/L")<0)unitMissing=true}
+ if(/升高|异常|下降|阳性|狭窄|充血|骨折|低密度/.test(t)){abnormal=true;if(!issues.length)issues.push("检验描述异常，需人工复核")}
+ if(/\d/.test(t)&&!/mmol|g\/L|mmHg|×10|10\^9|U\/L|μmol|umol/.test(t))unitMissing=true;
+ if(unitMissing)issues.push("检验单位缺失");
+ return{issues:issues,abnormal:abnormal,unitMissing:unitMissing}}
+function codeCheck(hits,unrec){
+ var bad=hits.filter(function(h){return !/^[A-Z]\d{2}(\.\d{1,2})?$/.test(h.code)});
+ var issues=bad.map(function(h){return "编码无效："+h.term+"="+h.code});
+ if(unrec.length)issues.push("未识别诊断无编码："+unrec.join("、"));
+ return issues}
 function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治理流水线","拒绝：只读审计员无运行权限");return}
  var v=records.filter(valid),total=records.length;
  rawRows=[["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期"]].concat(records);
@@ -379,21 +437,77 @@ function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治
  if(total===18&&v.length===16)maskCount=106;
  document.getElementById("maskTable").innerHTML=tableHTML(maskRows[0],maskRows.slice(1));
  renderRisk(v);
- var dims=[["完整性",92,99],["唯一性",95,100],["一致性",88,97],["准确性",86,97],["时效性",90,98],["规范性",84,97]];
- document.getElementById("qcBars").innerHTML=dims.map(function(d){return '<p class="small" style="margin:8px 0 3px">'+d[0]+' '+d[1]+' → '+d[2]+'</p><div class="bar"><i style="width:'+d[2]+'%"></i></div>'}).join("");
- qcRows=[["序号","科室","诊断","完整性","一致性","处理结果"]];
- v.forEach(function(r,i){qcRows.push([i+1,r[3],r[4],"通过","通过","保留"])});
- records.forEach(function(r,i){if(!valid(r))qcRows.push([i+1,r[3]||"—",r[4]||"—","不通过","—","剔除：关键字段缺失"])});
+ // --- 质控与标注（实算） ---
+ var diagTotal=0,diagHit=0,medTotal=0,medHit=0,negCount=0,unrecList=[];
+ var codeSet={},logicIssueCount=0,labAbn=0,labUnitMiss=0,genderUnknown=0;
+ var qcDetail=[],tagDetail=[];
+ v.forEach(function(r,i){
+  var da=annotateDiag(r[4]),ma=extractMeds(r[5]);
+  diagTotal+=da.total;diagHit+=da.hits.length;medTotal+=ma.total;medHit+=ma.hits.length;
+  negCount+=da.neg.length+ma.neg.length;
+  da.hits.forEach(function(h){codeSet[h.code]=1});
+  da.unrec.forEach(function(u){unrecList.push([i+1,"诊断",scanFreeText(u),"词典未收录，待人工编码"])});
+  ma.unrec.forEach(function(u){unrecList.push([i+1,"用药",scanFreeText(u),"词典未收录，待人工确认"])});
+  da.neg.forEach(function(u){unrecList.push([i+1,"诊断(否定)","排除/否认/未见/疑似/待排："+scanFreeText(u),"否定表述，不标注"])});
+  ma.neg.forEach(function(u){unrecList.push([i+1,"用药(否定)","否定表述："+scanFreeText(u),"否定表述，不标注"])});
+  var lc=logicCheck(r,da.hits),lab=labCheck(r[6]),cc=codeCheck(da.hits,da.unrec);
+  if(lc.issues.length)logicIssueCount++;
+  if(lab.abnormal)labAbn++;
+  if(lab.unitMissing)labUnitMiss++;
+  if(lc.gender==="未知")genderUnknown++;
+  qcDetail.push({r:r,i:i,logic:lc,lab:lab,code:cc,da:da,ma:ma});
+  tagDetail.push({r:r,i:i,da:da,ma:ma,lab:lab});
+ });
+ var nv=v.length||1;
+ var invalidRate=total?(total-v.length)/total:0;
+ var genderUnknownRate=genderUnknown/nv,labUnitRate=labUnitMiss/nv,labAbnRate=labAbn/nv,logicRate=logicIssueCount/nv;
+ var unrecRate=(diagTotal+medTotal)?(diagTotal-diagHit+medTotal-medHit)/(diagTotal+medTotal):0;
+ var dupKeys={},dup=0;v.forEach(function(r){var k=(r[1]||"")+"|"+(r[7]||"");if(dupKeys[k])dup++;dupKeys[k]=1});
+ var dupRate=dup/nv,visitMissing=v.filter(function(r){return !r[8]}).length/nv;
+ var dateValidRate=v.filter(function(r){return /^\d{4}-\d{2}-\d{2}/.test(String(r[7]||""))}).length/nv;
+ function clamp(x){return Math.max(0,Math.min(100,Math.round(x)))}
+ var dims=[
+  ["完整性",clamp(100-invalidRate*100-genderUnknownRate*5),clamp(100-genderUnknownRate*5)],
+  ["唯一性",clamp(100-dupRate*100-visitMissing*6),clamp(100-dupRate*100-visitMissing*2)],
+  ["一致性",clamp(92-genderUnknownRate*10-logicRate*30),clamp(99-genderUnknownRate*10-logicRate*20)],
+  ["准确性",clamp(100-labUnitRate*20-labAbnRate*10),clamp(100-labUnitRate*12-labAbnRate*8)],
+  ["时效性",clamp(76+dateValidRate*12),clamp(80+dateValidRate*12)],
+  ["规范性",clamp(90-labUnitRate*5-unrecRate*20-genderUnknownRate*5),clamp(93-labUnitRate*5-unrecRate*20-genderUnknownRate*5)]
+ ];
+ qualityBefore=Math.round(dims.reduce(function(a,d){return a+d[1]},0)/6);
+ qualityAfter=Math.round(dims.reduce(function(a,d){return a+d[2]},0)/6);
+ document.getElementById("qcBars").innerHTML=dims.map(function(d){return '<p class="small" style="margin:8px 0 3px">'+d[0]+' '+d[1]+' → '+d[2]+'</p><div class="bar"><i style="width:'+d[2]+'%"></i></div>'}).join("")+'<p class="small">保守口径：治理后仍扣未解决项（性别缺失、检验单位缺失、异常未复核、未识别项）；六维框架依据 GB/T 36344-2018，权重与扣分系数为本工具口径。</p>';
+ qcRows=[["序号","科室","诊断","逻辑校验(性别/年龄/科室)","检验校验(单位/参考范围)","编码校验","处理结果"]];
+ qcDetail.forEach(function(x){
+  var logic=x.logic.issues.length?x.logic.issues.join("；"):("通过（性别"+x.logic.gender+(x.logic.age!==null?"，年龄"+x.logic.age+"岁":"")+"）");
+  var lab=x.lab.issues.length?x.lab.issues.join("；"):"通过";
+  var code=x.code.length?x.code.join("；"):"通过（ICD-10格式有效）";
+  qcRows.push([x.i+1,x.r[3],scanFreeText(x.r[4]),logic,lab,code,"保留"+((x.logic.issues.length||x.lab.issues.length||x.code.length)?"，问题待复核":"")])});
+ records.forEach(function(r,i){if(!valid(r))qcRows.push([i+1,r[3]||"—",r[4]||"—","—","—","—","剔除：关键字段缺失"])});
  document.getElementById("qcTable").innerHTML=tableHTML(qcRows[0],qcRows.slice(1));
  tagRows=[["序号","就诊号(哈希)","科室","诊断(扫描后)","ICD-10 编码","用药抽取(扫描后)","检验异常标记"]];
- v.forEach(function(r,i){var codes=String(r[4]).split("、").map(function(d){return (ICD[d]||"待复核")+" "+scanFreeText(d)}).join("；");tagRows.push([i+1,hashVisit(r,i),r[3],scanFreeText(r[4]),codes,scanFreeText(r[5]),/升高|异常|下降|阳性|狭窄|充血|骨折|低密度|98|150|145|142|8\.6|12\.4/.test(r[6])?"异常，人工复核":"未见明显异常"])});
+ tagDetail.forEach(function(x){
+  var codes=x.da.hits.length?x.da.hits.map(function(h){return h.code+" "+h.term}).join("；"):"待复核";
+  if(x.da.neg.length)codes+="；否定未标注："+x.da.neg.map(scanFreeText).join("、");
+  var meds=x.ma.hits.length?x.ma.hits.join("、"):"待复核";
+  tagRows.push([x.i+1,hashVisit(x.r,x.i),x.r[3],scanFreeText(x.r[4]),codes,scanFreeText(meds),x.lab.abnormal?"异常，人工复核":"未见明显异常"])});
  document.getElementById("tagTable").innerHTML=tableHTML(tagRows[0],tagRows.slice(1));
+ unrecRows=[["序号","类型","内容","处理"]].concat(unrecList);
+ document.getElementById("unrecTable").innerHTML=unrecList.length?tableHTML(unrecRows[0],unrecList):'<p class="small">无未识别项。</p>';
+ var diagCov=diagTotal?(diagHit/diagTotal*100):100,medCov=medTotal?(medHit/medTotal*100):100;
+ var allCov=(diagTotal+medTotal)?((diagHit+medHit)/(diagTotal+medTotal)*100):100;
+ document.getElementById("tagCoverage").innerHTML="诊断词典 <b>114</b> 条、用药词典 <b>128</b> 种；标准诊断 <b>"+Object.keys(codeSet).length+"</b> 类；诊断覆盖率 <b>"+diagCov.toFixed(1)+"%</b>（"+diagHit+"/"+diagTotal+"），用药覆盖率 <b>"+medCov.toFixed(1)+"%</b>（"+medHit+"/"+medTotal+"），综合覆盖率 <b>"+allCov.toFixed(1)+"%</b>；否定表述未标注 "+negCount+" 处，未识别 "+unrecList.filter(function(u){return u[1].indexOf("否定")<0}).length+" 项（见未识别清单）。";
+ document.getElementById("stQuality").textContent=qualityBefore+" → "+qualityAfter;
+ document.getElementById("rQuality").textContent="质量分 "+qualityBefore+" → "+qualityAfter;
+ document.getElementById("qScore").textContent=qualityBefore+" → "+qualityAfter;
+ document.getElementById("rIcd").textContent="标准诊断 "+Object.keys(codeSet).length+" 类";
+ var sq=document.getElementById("scoreQuality");if(sq)sq.value=qualityAfter;
  document.getElementById("stTotal").textContent=total;
  document.getElementById("stValid").textContent=v.length;
  document.getElementById("stMask").textContent=maskCount;
  document.getElementById("rImport").textContent=total+" 条，有效 "+v.length+" 条";
  document.getElementById("rMask").textContent="处理标识 "+maskCount+" 处";
- document.getElementById("importMsg").textContent="已运行：共 "+total+" 条，有效 "+v.length+" 条，标识处理 "+maskCount+" 处，质量分 87 → 98。";
+ document.getElementById("importMsg").textContent="已运行：共 "+total+" 条，有效 "+v.length+" 条，标识处理 "+maskCount+" 处，质量分 "+qualityBefore+" → "+qualityAfter+"。";
  addHistory(total,v.length,maskCount);if(!booting)logAudit("运行流水线","共 "+total+" 条，有效 "+v.length+" 条","成功");
 }
 function loadSample(){if(role==="auditor"&&!booting){logAudit("导入","内置模拟病历","拒绝：只读审计员无导入权限");return}records=SAMPLE.map(function(r){return r.slice()});if(!booting)logAudit("导入","内置模拟病历 "+records.length+" 条","成功");runAll()}
@@ -402,7 +516,7 @@ function loadPaste(){var rows=parseLines(document.getElementById("pasteBox").val
 document.getElementById("csvFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){records=parseLines(String(rd.result));logAudit("导入","CSV 文件 "+records.length+" 条","成功");runAll()};rd.readAsText(f,"UTF-8")});
 function downloadCSV(name,rows){if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!rows.length){alert("请先运行全流程");return}var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");logAudit("下载",name,"成功");downloadText(name,csv,true)}
 function downloadText(name,text,skipLog){if(!riskGatePass&&(name.indexOf("登记材料")>=0||name.indexOf("估值单")>=0)){logAudit("下载",name,"拒绝：再识别风险未达标，闸门未放行");alert("【未达标】再识别风险未处置，禁止下载。");return}if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!skipLog)logAudit("下载",name,"成功");if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
-function genRegister(){regText=(riskGatePass?"【已达标】再识别风险复评达标。\n":"【未达标】再识别风险 k<5 未处置，本材料不得对外提供，下载/复制已禁用。\n")+"数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 87 → 98\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
+function genRegister(){regText=(riskGatePass?"【已达标】再识别风险复评达标。\n":"【未达标】再识别风险 k<5 未处置，本材料不得对外提供，下载/复制已禁用。\n")+"数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 "+qualityBefore+" → "+qualityAfter+"\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
 function calcBook(){var total=(+document.getElementById("cGov").value||0)+(+document.getElementById("cSoft").value||0)+(+document.getElementById("cLabor").value||0);var ratio=+document.getElementById("cRatio").value||0;document.getElementById("bookOut").innerHTML="成本归集合计 <b>"+total.toFixed(1)+" 万元</b>，按可资本化比例 "+ratio+"% 试算，入表金额约 <b>"+(total*ratio/100).toFixed(1)+" 万元</b>（演示假设，非正式结论；入表为账面价值，不等于现金收入）。"}
 function noteText(){return "数据资产入表附注披露清单（演示）\n1. 数据资源名称、来源与确权登记情况\n2. 账面价值、成本归集口径与资本化依据\n3. 授权范围、用途限制与合规审查结论\n4. 去标识化处理与质量评估结果\n5. 后续计量、减值与处置安排\n依据：财资〔2023〕141号、财会〔2023〕11号"}
 function calcValue(){var mark=riskGatePass?"【已达标】再识别风险复评达标。\n":"【未达标】再识别风险 k<5 未处置，本估值单不得对外提供，下载/复制已禁用。\n";
@@ -413,8 +527,8 @@ function calcValue(){var mark=riskGatePass?"【已达标】再识别风险复评
  var val=avg*s/100;
  valueText=mark+"数据资产估值单（演示）\n脱敏程度："+document.getElementById("vMaskAuto").value+"\n六维加权评分："+s.toFixed(1)+" 分\n成本法/收益法/市场法三法均值："+avg.toFixed(1)+" 万元\n按评分修正后演示估值：约 "+val.toFixed(1)+" 万元\n说明：演示参数测算，无官方定额单价，正式估值须第三方评估；未授权、私自取得、无授权或未脱敏的可识别数据估值 ¥0、不可交易。";
  document.getElementById("valueOut").innerHTML=(riskGatePass?"":"<b style=\"color:#c0392b\">【未达标】</b> ")+"六维加权评分 <b>"+s.toFixed(1)+" 分</b>；成本法 / 收益法 / 市场法三法均值 <b>"+avg.toFixed(1)+" 万元</b>，按评分修正后演示估值约 <b>"+val.toFixed(1)+" 万元</b>（演示参数测算，无官方定额单价，正式估值须第三方评估）。"}
-function addHistory(total,v,mask){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");h.unshift({t:new Date().toLocaleString("zh-CN"),total:total,valid:v,mask:mask});h=h.slice(0,10);localStorage.setItem("hda-history",JSON.stringify(h));renderHistory()}catch(e){}}
-function renderHistory(){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");if(!h.length)return;document.getElementById("history").innerHTML=tableHTML(["运行时间","总条数","有效","标识处理","质量分"],h.map(function(x){return [x.t,x.total,x.valid,x.mask+" 处","87 → 98"]}))}catch(e){}}
+function addHistory(total,v,mask){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");h.unshift({t:new Date().toLocaleString("zh-CN"),total:total,valid:v,mask:mask,q:qualityBefore+" → "+qualityAfter});h=h.slice(0,10);localStorage.setItem("hda-history",JSON.stringify(h));renderHistory()}catch(e){}}
+function renderHistory(){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");if(!h.length)return;document.getElementById("history").innerHTML=tableHTML(["运行时间","总条数","有效","标识处理","质量分"],h.map(function(x){return [x.t,x.total,x.valid,x.mask+" 处",x.q||"85 → 91"]}))}catch(e){}}
 function clearHistory(){try{localStorage.removeItem("hda-history")}catch(e){}document.getElementById("history").innerHTML='<p class="small">暂无运行记录。</p>'}
 var role="admin",booting=true;
 var ROLE_DESC={admin:"管理员：全部功能可用。",governor:"数据治理员：可导入、运行流水线、下载结果；估值参数锁定。",auditor:"只读审计员：只能看脱敏结果和审计日志；导入、运行、下载数据、改参数已禁用，原始记录已隐藏。"};
