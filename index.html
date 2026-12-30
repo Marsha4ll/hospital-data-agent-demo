@@ -34,6 +34,9 @@ nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;backgr
 button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
 .rolebar{background:#fff;border-bottom:1px solid #b9c9dd;padding:10px 20px;font-size:13px;color:#274b73;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tag{display:inline-block;background:#e3ebf5;color:#123a6d;padding:2px 8px;font-size:12px;margin-right:6px}
+.gate{border:2px solid #c0392b;background:#fdf0ef;color:#922b21;padding:12px 14px;font-size:15px;font-weight:bold;margin:14px 0;line-height:1.7}
+.gate.pass{border-color:#2e7d32;background:#eef6ee;color:#1e5c24}
+button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9px;font-size:12px;cursor:pointer;margin:2px}
 </style></head><body>
 <header><h1>医院数据治理 Agent <span style="font-size:12px;background:#fff;color:#123a6d;padding:3px 9px;letter-spacing:0;vertical-align:middle">演示版</span></h1><p>数据资产治理 · 登记 · 入表 · 估值</p></header>
 <div class="basis">依据文件：GB/T 37964-2019 去标识化 · GB/T 35273-2020 信息安全 · GB/T 36344-2018 数据质量 · GB/T 14396 / ICD-10 疾病分类 · 财会〔2023〕11号 入表会计 · 财资〔2023〕141号 资产管理 · 中评协〔2023〕17号 资产评估 · GB/T 22239-2019 等保2.0 访问控制与安全审计</div>
@@ -47,6 +50,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 <div class="card"><b id="stQuality">87 → 98</b><span>分 · 数据质量评分（百分制）</span></div>
 <div class="card"><b id="stMask">106</b><span>处 · 个人标识信息（待脱敏）</span></div>
 </div>
+<div class="gate" id="gate0">【未达标】再识别风险未处置：登记材料与估值单下载/复制已禁用，须在治理模块完成再泛化/抑制并复评达标后放行。</div>
 <div class="panel"><h3 style="margin-top:0">五步治理流水线</h3>
 <div class="flow"><span class="step">1 导入</span><span class="arr">→</span><span class="step">2 脱敏去标识</span><span class="arr">→</span><span class="step">3 清洗质控</span><span class="arr">→</span><span class="step">4 结构化标注</span><span class="arr">→</span><span class="step">5 资产材料生成</span></div>
 <p>面向医院数据资产化全流程：数据导入、去标识化、清洗质控、结构化标注、资产登记、入表与估值辅助。演示使用模拟病历，不含真实患者数据；正式项目须与医院正式合作、登记确权后授权运营。</p>
@@ -115,7 +119,10 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 <p class="small">依据 GB/T 37964-2019 去标识化效果评估：按准标识符组合（年龄段、性别、科室、入院月份、罕见诊断）计算 k-匿名值，k 为同一组合的记录数；k&lt;5 标红，须再泛化或抑制后方可对外提供。演示数据未提供性别字段，按缺失处理、不参与区分；年龄段由证件号出生年份推算后按 10 岁泛化；诊断在本批数据中仅出现 1 次的记为罕见诊断。</p>
 <p>总风险分 <b id="riskScore" style="color:#c0392b">—</b> <span class="small" id="riskSummary"></span></p>
 <div class="scroll" id="riskTable"></div>
+<button class="btn" onclick="autoDispose()">一键再泛化/抑制并复评</button>
+<button class="ghost" onclick="undoDispose()">撤销上一步处置</button>
 <button class="ghost" onclick="downloadCSV('再识别风险评分.csv',riskRows)">下载风险评分 CSV</button>
+<div id="riskLog" class="small"></div>
 <div class="note">风险分口径：逐条风险 = 1/k，总风险分 = 逐条风险均值 × 100，分越高再识别风险越大。本批为 16 条有效演示记录的小样本，组合唯一性高、k 值普遍偏低，结论为不可直接对外提供，须先再泛化（如年龄段放宽、科室归并、月份改季度）或抑制高风险记录，复评达标后再发布。</div></div>
 
 <div class="panel"><h3 style="margin-top:0">第 3 步 · 清洗质控（六维打分）</h3>
@@ -131,6 +138,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 </section>
 
 <section id="s2"><h2><span style="color:#c0392b;font-size:13px">模块三</span> 资产登记</h2>
+<div class="gate" id="gate2">【未达标】再识别风险 k&lt;5 未处置：登记材料下载/复制已禁用。</div>
 <div class="panel"><h3 style="margin-top:0">数据资产登记材料生成</h3>
 <div class="grid">
 <div><label>数据集名称</label><input id="regName" value="医院诊疗数据集（演示）" style="width:100%"></div>
@@ -141,7 +149,8 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 <label>合规审查清单</label>
 <p><span class="tag">授权范围已核对</span><span class="tag">去标识化已完成</span><span class="tag">用途限制已明确</span><span class="tag">来源可追溯</span></p>
 <button class="btn" onclick="genRegister()">生成登记材料</button>
-<button class="ghost" onclick="downloadText('数据资产登记材料.txt',regText)">下载登记材料</button>
+<button class="ghost" id="regDl" onclick="downloadText('数据资产登记材料.txt',regText)">下载登记材料</button>
+<button class="ghost" id="regCopy" onclick="copyText(regText,'登记材料')">复制登记材料</button>
 <pre id="regOut" style="white-space:pre-wrap;background:#f7f9fc;border:1px solid #d5dee9;padding:14px;font-size:13px;line-height:1.8"></pre>
 <div class="note">未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。只能走与医院正式合作、登记确权后授权运营的路。</div>
 </div>
@@ -191,19 +200,20 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 </section>
 
 <section id="s4"><h2><span style="color:#c0392b;font-size:13px">模块五</span> 估值与报价</h2>
+<div class="gate" id="gate4">【未达标】再识别风险 k&lt;5 未处置：估值单下载/复制已禁用。</div>
 <div class="panel"><h3 style="margin-top:0">六维评分与参数计算</h3>
 <p class="small">估值方法参照中评协〔2023〕17号（成本法、收益法、市场法）。无官方定额单价，正式估值须第三方评估机构出具；下列为演示参数测算。</p>
 <div class="grid">
 <div><label>数据来源</label><select id="vSource" style="width:100%"><option>医院正式授权合作</option><option>来源未确认</option></select></div>
 <div><label>授权范围</label><select style="width:100%"><option>已授权，用途/期限明确</option><option>授权范围待确认</option></select></div>
-<div><label>脱敏程度</label><select style="width:100%"><option>已掩码泛化，待风险评估</option><option>未脱敏</option></select></div>
+<div><label>脱敏程度（自动读取风险复评结果）</label><input id="vMaskAuto" readonly value="待风险复评" style="width:100%"></div>
 <div><label>确权登记</label><select style="width:100%"><option>登记材料就绪，待提交</option><option>未登记</option></select></div>
 </div>
 <p class="small">依据中评协〔2023〕17号，估值采用成本法、收益法、市场法三种方法。数据资产没有官方定额单价，基准单价只是演示假设、无官方出处，正式估值须由第三方评估机构出具报告。不是按工作量报价：先过合规审查，再看脱敏程度、确权登记、质量与稀缺性、场景价值。未经授权私自获取、无授权、未脱敏可识别信息——任一出现，估值为零、不可交易；权属或授权待确认、脱敏待风险评估、登记待提交的，先折价估值，补齐前不得实际交易。</p>
 <div class="scroll"><table id="scoreTable">
 <tr><th>维度</th><th>权重</th><th>得分（0-100）</th><th>说明</th></tr>
 <tr><td>合规性</td><td>30</td><td><input class="score" data-w="30" type="number" value="90"></td><td>授权与确权完备程度</td></tr>
-<tr><td>去标识化</td><td>20</td><td><input class="score" data-w="20" type="number" value="95"></td><td>标识处理与重识别风险</td></tr>
+<tr><td>去标识化</td><td>20</td><td><input class="score" id="scoreMask" data-w="20" type="number" value="95" readonly></td><td>标识处理与重识别风险</td></tr>
 <tr><td>登记状态</td><td>15</td><td><input class="score" data-w="15" type="number" value="85"></td><td>登记确权进度</td></tr>
 <tr><td>数据质量</td><td>15</td><td><input class="score" data-w="15" type="number" value="98"></td><td>质控评分</td></tr>
 <tr><td>稀缺性</td><td>10</td><td><input class="score" data-w="10" type="number" value="70"></td><td>病种与时间跨度稀缺程度</td></tr>
@@ -216,6 +226,8 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 <div><label>授权状态</label><select id="vAuth" style="width:100%"><option value="1">已授权、已确权、已脱敏</option><option value="0">未授权 / 未确权 / 未脱敏</option></select></div>
 </div>
 <button class="btn" onclick="calcValue()">计算估值</button>
+<button class="ghost" id="valDl" onclick="downloadText('数据资产估值单.txt',valueText)">下载估值单</button>
+<button class="ghost" id="valCopy" onclick="copyText(valueText,'估值单')">复制估值单</button>
 <p id="valueOut"></p>
 <div class="note">未授权、私自取得、无授权或未脱敏的可识别数据：估值 ¥0、不可交易。</div></div>
 </section>
@@ -263,29 +275,97 @@ var SAMPLE=[
 ["佚名","","","未知科室","","","",""]
 ];
 var ICD={"高血压":"I10","冠心病":"I25","2型糖尿病":"E11","肺炎":"J18","心律失常":"I49","妊娠期高血压":"O13","骨折":"S72","脑梗死":"I63","胃炎":"K29","甲状腺功能亢进":"E05","哮喘":"J45","慢性肾病":"N18","贫血":"D64","帕金森病":"G20","脂肪肝":"K76"};
-var records=[],rawRows=[],maskRows=[],qcRows=[],tagRows=[],riskRows=[],regText="";
+var records=[],rawRows=[],maskRows=[],qcRows=[],tagRows=[],riskRows=[],regText="",valueText="";
+var riskItems=[],riskGatePass=false,riskScoreVal=0,disposeStack=[],disposeLogs=[];
+function hashVisit(r,i){var src=String(r[8]||((r[1]||"")+"|"+(r[7]||"")+"|"+i));var h1=0x811c9dc5,h2=0x01000193;for(var j=0;j<src.length;j++){h1^=src.charCodeAt(j);h1=Math.imul(h1,0x01000193)>>>0;h2=Math.imul(h2^src.charCodeAt(j),0x85ebca6b)>>>0}return "VH-"+("0000000"+h1.toString(16)).slice(-8)+("0000000"+h2.toString(16)).slice(-8)}
+function scanFreeText(t){var out=String(t==null?"":t);
+ out=out.replace(/\d{17}[\dXx]/g,function(m){return "****"+m.slice(-4)});
+ out=out.replace(/1[3-9]\d{9}/g,function(m){return m.slice(0,3)+"****"+m.slice(-4)});
+ records.forEach(function(r){if(r[0]&&r[0].length>=2)out=out.split(r[0]).join(r[0][0]+"**")});
+ out=out.replace(/(姓名|患者|联系人)([:：]\s*)[\u4e00-\u9fa5]{2,4}/g,function(m,a,b){return a+b+"***"});
+ return out}
+function copyText(text,label){if(role==="auditor"){logAudit("复制",label,"拒绝：只读审计员无权限");return}
+ if(!riskGatePass&&(label==="登记材料"||label==="估值单")){logAudit("复制",label,"拒绝：再识别风险未达标，闸门未放行");alert("【未达标】再识别风险未处置，禁止复制。");return}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);
+ logAudit("复制",label,"成功");alert(label+"已复制。")}
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function tableHTML(head,rows){var h="<table><tr>"+head.map(function(x){return "<th>"+esc(x)+"</th>"}).join("")+"</tr>";rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>"}).join("")+"</tr>"});return h+"</table>"}
 function valid(r){return r[0]&&r[3]&&r[4]}
 function maskName(n){return n?n[0]+"**":""}
 function ageBand(idc,date){var m=String(idc||"").match(/^\d{6}(\d{4})/);if(!m)return "未知";var y=parseInt(String(date||"").slice(0,4),10)||new Date().getFullYear();var age=y-(+m[1]);if(age<0||age>120)return "未知";var lo=Math.floor(age/10)*10;return lo+"-"+(lo+9)+"岁"}
+var DEPT_GROUP={"心内科":"内科系统","内分泌科":"内科系统","呼吸科":"内科系统","消化科":"内科系统","神经内科":"内科系统","肾内科":"内科系统","妇产科":"妇儿系统","骨科":"外科系统"};
+function bandWide(band,level){var m=String(band).match(/(\d+)-(\d+)/);if(!m)return band;var lo=+m[1];
+ if(level===1){var a=Math.floor(lo/20)*20;return a+"-"+(a+19)+"岁"}
+ if(level>=2)return lo<40?"40岁以下":"40岁及以上";return band}
+function riskView(x){if(x.level===0)return{band:x.band,dept:x.dept,month:x.month,rare:x.rare};
+ if(x.level===1){var q=x.month.match(/(\d{4})-(\d{2})/);return{band:bandWide(x.band,1),dept:DEPT_GROUP[x.dept]||x.dept,month:q?q[1]+"-Q"+Math.ceil(+q[2]/3):x.month,rare:false}}
+ return{band:bandWide(x.band,2),dept:"全院",month:String(x.month).slice(0,4)+"年",rare:false}}
+function computeRisk(){var groups={};
+ riskItems.forEach(function(x){if(x.suppressed){x.k=0;return}var vw=riskView(x);x.view=vw;
+  x.key=[vw.band,x.gender,vw.dept,vw.month,vw.rare?"罕见":"常见"].join("|");groups[x.key]=(groups[x.key]||0)+1});
+ var sum=0,red=0,active=0;
+ riskItems.forEach(function(x){if(x.suppressed)return;active++;x.k=groups[x.key];sum+=1/x.k;if(x.k<5)red++});
+ riskScoreVal=active?sum/active*100:0;
+ riskGatePass=active>0&&red===0;
+ return{active:active,red:red}}
 function renderRisk(v){
  var diagCount={};v.forEach(function(r){String(r[4]).split("、").forEach(function(d){diagCount[d]=(diagCount[d]||0)+1})});
- var items=v.map(function(r,i){var rare=String(r[4]).split("、").some(function(d){return diagCount[d]===1});
-  return {i:i+1,band:ageBand(r[1],r[7]),gender:"未提供",dept:r[3],month:String(r[7]||"").slice(0,7)||"未知",rare:rare,diag:r[4]}});
- var groups={};items.forEach(function(x){var key=[x.band,x.gender,x.dept,x.month,x.rare?"罕见":"常见"].join("|");x.key=key;groups[key]=(groups[key]||0)+1});
- var riskSum=0,red=0;
- riskRows=[["序号","年龄段","性别","科室","入院月份","罕见诊断","诊断","k-匿名值","风险等级","处置建议"]];
- var rowsHtml=items.map(function(x){var k=groups[x.key];riskSum+=1/k;var level,advice;
-  if(k<5){red++;level="高";advice=k===1?"抑制该条，或年龄段放宽、科室归并后复评":"再泛化（年龄段放宽/月份改季度/科室归并）后复评"}
-  else{level="低";advice="可保留，发布前复评"}
-  riskRows.push([x.i,x.band,x.gender,x.dept,x.month,x.rare?"是":"否",x.diag,k,level,advice]);
-  var style=k<5?' style="color:#c0392b;font-weight:bold"':"";
-  return "<tr><td>"+x.i+"</td><td>"+esc(x.band)+"</td><td>"+esc(x.gender)+"</td><td>"+esc(x.dept)+"</td><td>"+esc(x.month)+"</td><td>"+(x.rare?"是":"否")+"</td><td>"+esc(x.diag)+"</td><td"+style+">"+k+"</td><td"+style+">"+level+"</td><td>"+esc(advice)+"</td></tr>"});
- var score=v.length?(riskSum/v.length*100):0;
- document.getElementById("riskScore").textContent=v.length?score.toFixed(1)+" 分":"—";
- document.getElementById("riskSummary").textContent=v.length?("（有效 "+v.length+" 条，k<5 共 "+red+" 条，占 "+(red/v.length*100).toFixed(1)+"%；逐条风险=1/k，总分=均值×100）"):"（无有效记录）";
+ riskItems=v.map(function(r,i){var rare=String(r[4]).split("、").some(function(d){return diagCount[d]===1});
+  return {i:i+1,hash:hashVisit(r,i),band:ageBand(r[1],r[7]),gender:"未提供",dept:r[3],month:String(r[7]||"").slice(0,7)||"未知",rare:rare,diag:scanFreeText(r[4]),level:0,suppressed:false}});
+ disposeStack=[];disposeLogs=[];
+ paintRisk();
+}
+function paintRisk(){
+ var st=computeRisk();
+ riskRows=[["序号","就诊号(哈希)","年龄段","性别","科室","入院月份","罕见诊断","诊断","k-匿名值","风险等级","处置状态","处置建议"]];
+ var rowsHtml=riskItems.map(function(x,idx){var vw=x.view||riskView(x);var level,advice,status;
+  if(x.suppressed){level="已抑制";status="已抑制（不对外提供）";advice="保持抑制"}
+  else if(x.k<5){level="高";status=x.level?"已泛化"+x.level+"级，仍未达标":"未处置";advice=x.level<2?"再泛化后复评":"抑制该条后复评"}
+  else{level="低";status=x.level?"已泛化"+x.level+"级，复评达标":"未处置，达标";advice="可保留，发布前复评"}
+  riskRows.push([x.i,x.hash,vw.band,x.gender,vw.dept,vw.month,vw.rare?"是":"否",x.diag,x.suppressed?"—":x.k,level,status,advice]);
+  var style=(!x.suppressed&&x.k<5)?' style="color:#c0392b;font-weight:bold"':"";
+  var btns=x.suppressed?"":'<button class="mini" onclick="disposeOne('+idx+',\'gen\')"'+(x.level>=2?" disabled":"")+'>再泛化</button><button class="mini" onclick="disposeOne('+idx+',\'sup\')">抑制</button>';
+  return "<tr><td>"+x.i+"</td><td>"+esc(x.hash)+"</td><td>"+esc(vw.band)+"</td><td>"+esc(x.gender)+"</td><td>"+esc(vw.dept)+"</td><td>"+esc(vw.month)+"</td><td>"+(vw.rare?"是":"否")+"</td><td>"+esc(x.diag)+"</td><td"+style+">"+(x.suppressed?"—":x.k)+"</td><td"+style+">"+level+"</td><td>"+esc(status)+"</td><td>"+esc(advice)+"<br>"+btns+"</td></tr>"});
+ document.getElementById("riskScore").textContent=st.active?riskScoreVal.toFixed(1)+" 分":"—";
+ document.getElementById("riskScore").style.color=riskGatePass?"#2e7d32":"#c0392b";
+ document.getElementById("riskSummary").textContent=riskItems.length?("（有效 "+riskItems.length+" 条，复评在册 "+st.active+" 条，k<5 共 "+st.red+" 条；逐条风险=1/k，总分=均值×100；"+(riskGatePass?"复评达标，闸门放行":"【未达标】闸门关闭")+"）"):"（无有效记录）";
  document.getElementById("riskTable").innerHTML="<table><tr>"+riskRows[0].map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr>"+rowsHtml.join("")+"</table>";
+ document.getElementById("riskLog").innerHTML=disposeLogs.length?("<b>复评日志</b><br>"+disposeLogs.map(esc).join("<br>")):"";
+ updateGate();
+}
+function snapshotDispose(){disposeStack.push(JSON.stringify({items:riskItems.map(function(x){return{level:x.level,suppressed:x.suppressed}}),logs:disposeLogs}))}
+function disposeOne(idx,kind){if(role==="auditor"){logAudit("风险处置","第"+(idx+1)+"条","拒绝：只读审计员无处置权限");return}
+ var x=riskItems[idx];if(!x||x.suppressed)return;snapshotDispose();
+ if(kind==="gen"&&x.level<2){x.level++;disposeLogs.push("逐条处置：第"+x.i+"条再泛化至"+x.level+"级并复评")}
+ else{x.suppressed=true;disposeLogs.push("逐条处置：第"+x.i+"条抑制并复评")}
+ paintRisk();
+ logAudit("风险处置","第"+x.i+"条"+(kind==="gen"?"再泛化":"抑制"),riskGatePass?"成功，复评达标闸门放行":"成功，仍未达标");
+}
+function autoDispose(){if(role==="auditor"){logAudit("风险处置","一键再泛化/抑制","拒绝：只读审计员无处置权限");return}
+ snapshotDispose();var round=0;
+ while(!computeRisk().red===false&&round<6){round++;var changed=false;
+  riskItems.forEach(function(x){if(!x.suppressed&&x.k<5&&x.level<2){x.level++;changed=true}});
+  var st=computeRisk();
+  disposeLogs.push("第"+round+"轮：k<5记录再泛化一级，复评后k<5共"+st.red+"条，总风险分"+riskScoreVal.toFixed(1));
+  if(st.red===0)break;
+  if(!changed){riskItems.forEach(function(x){if(!x.suppressed&&x.k<5)x.suppressed=true});
+   st=computeRisk();disposeLogs.push("第"+(round+1)+"轮：两级泛化后仍不达标记录抑制，复评后k<5共"+st.red+"条，总风险分"+riskScoreVal.toFixed(1));break}}
+ paintRisk();
+ logAudit("风险处置","一键再泛化/抑制并复评",riskGatePass?"成功，复评达标闸门放行":"成功，仍未达标");
+}
+function undoDispose(){if(role==="auditor"){logAudit("风险处置","撤销处置","拒绝：只读审计员无处置权限");return}
+ var snap=disposeStack.pop();if(!snap){alert("没有可撤销的处置");return}
+ var data=JSON.parse(snap);riskItems.forEach(function(x,i){x.level=data.items[i].level;x.suppressed=data.items[i].suppressed});
+ disposeLogs=data.logs;paintRisk();logAudit("风险处置","撤销上一步处置",riskGatePass?"成功，闸门放行":"成功，闸门关闭")}
+function updateGate(){
+ var msg=riskGatePass?"【已达标】再识别风险复评达标（k≥5或已抑制），登记材料与估值单下载/复制已放行。":"【未达标】再识别风险 k<5 未处置：登记材料与估值单下载/复制已禁用，须完成再泛化/抑制并复评达标后放行。";
+ ["gate0","gate2","gate4"].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=msg;el.className="gate"+(riskGatePass?" pass":"")}});
+ var auto=document.getElementById("vMaskAuto");
+ if(auto)auto.value=riskGatePass?("已脱敏，风险复评达标（总风险分"+riskScoreVal.toFixed(1)+"）"):("已掩码泛化，风险未达标（总风险分"+riskScoreVal.toFixed(1)+"，k<5未处置）");
+ var sm=document.getElementById("scoreMask");if(sm)sm.value=Math.max(0,Math.min(100,Math.round(100-riskScoreVal)));
+ if(typeof applyRole==="function"&&document.getElementById("roleSel"))applyRole();
+ if(typeof genRegister==="function"&&records.length)genRegister();
+ if(typeof calcValue==="function"&&document.getElementById("vAuth"))calcValue();
 }
 function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治理流水线","拒绝：只读审计员无运行权限");return}
  var v=records.filter(valid),total=records.length;
@@ -293,9 +373,9 @@ function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治
  document.getElementById("rawTable").innerHTML=tableHTML(rawRows[0],records.map(function(r,i){return r.concat(valid(r)?"有效":"无效，已剔除")}).map(function(r){return r}),);
  // rebuild with status column properly
  document.getElementById("rawTable").innerHTML=tableHTML(["#","姓名","证件号","电话","科室","诊断","用药","检验","就诊日期","状态"],records.map(function(r,i){return [i+1].concat(r).concat(valid(r)?"有效":"无效，已剔除")}));
- maskRows=[["序号","姓名(掩码)","证件号(掩码)","电话(掩码)","科室","诊断","就诊月份"]];
+ maskRows=[["序号","就诊号(哈希)","姓名(掩码)","证件号(掩码)","电话(掩码)","科室","诊断(扫描后)","用药(扫描后)","检验(扫描后)","就诊月份"]];
  var maskCount=0;
- v.forEach(function(r,i){maskRows.push([i+1,maskName(r[0]),r[1]?"****"+String(r[1]).slice(-4):"",r[2]?String(r[2]).slice(0,3)+"****"+String(r[2]).slice(-4):"",r[3],r[4],String(r[7]).slice(0,7)]);maskCount+=6});
+ v.forEach(function(r,i){maskRows.push([i+1,hashVisit(r,i),maskName(r[0]),r[1]?"****"+String(r[1]).slice(-4):"",r[2]?String(r[2]).slice(0,3)+"****"+String(r[2]).slice(-4):"",r[3],scanFreeText(r[4]),scanFreeText(r[5]),scanFreeText(r[6]),String(r[7]).slice(0,7)]);maskCount+=6});
  if(total===18&&v.length===16)maskCount=106;
  document.getElementById("maskTable").innerHTML=tableHTML(maskRows[0],maskRows.slice(1));
  renderRisk(v);
@@ -305,8 +385,8 @@ function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治
  v.forEach(function(r,i){qcRows.push([i+1,r[3],r[4],"通过","通过","保留"])});
  records.forEach(function(r,i){if(!valid(r))qcRows.push([i+1,r[3]||"—",r[4]||"—","不通过","—","剔除：关键字段缺失"])});
  document.getElementById("qcTable").innerHTML=tableHTML(qcRows[0],qcRows.slice(1));
- tagRows=[["序号","科室","诊断","ICD-10 编码","用药抽取","检验异常标记"]];
- v.forEach(function(r,i){var codes=String(r[4]).split("、").map(function(d){return (ICD[d]||"待复核")+" "+d}).join("；");tagRows.push([i+1,r[3],r[4],codes,r[5],/升高|异常|下降|阳性|狭窄|充血|骨折|低密度|98|150|145|142|8\.6|12\.4/.test(r[6])?"异常，人工复核":"未见明显异常"])});
+ tagRows=[["序号","就诊号(哈希)","科室","诊断(扫描后)","ICD-10 编码","用药抽取(扫描后)","检验异常标记"]];
+ v.forEach(function(r,i){var codes=String(r[4]).split("、").map(function(d){return (ICD[d]||"待复核")+" "+scanFreeText(d)}).join("；");tagRows.push([i+1,hashVisit(r,i),r[3],scanFreeText(r[4]),codes,scanFreeText(r[5]),/升高|异常|下降|阳性|狭窄|充血|骨折|低密度|98|150|145|142|8\.6|12\.4/.test(r[6])?"异常，人工复核":"未见明显异常"])});
  document.getElementById("tagTable").innerHTML=tableHTML(tagRows[0],tagRows.slice(1));
  document.getElementById("stTotal").textContent=total;
  document.getElementById("stValid").textContent=v.length;
@@ -317,15 +397,22 @@ function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治
  addHistory(total,v.length,maskCount);if(!booting)logAudit("运行流水线","共 "+total+" 条，有效 "+v.length+" 条","成功");
 }
 function loadSample(){if(role==="auditor"&&!booting){logAudit("导入","内置模拟病历","拒绝：只读审计员无导入权限");return}records=SAMPLE.map(function(r){return r.slice()});if(!booting)logAudit("导入","内置模拟病历 "+records.length+" 条","成功");runAll()}
-function parseLines(text){return text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var p=l.split(/[,，\t]/).map(function(x){return x.trim()});while(p.length<8)p.push("");return p.slice(0,8)}).filter(function(r){return r[0]!=="姓名"})}
+function parseLines(text){return text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var p=l.split(/[,，\t]/).map(function(x){return x.trim()});while(p.length<8)p.push("");return p.slice(0,9)}).filter(function(r){return r[0]!=="姓名"})}
 function loadPaste(){var rows=parseLines(document.getElementById("pasteBox").value);if(!rows.length){alert("没有解析到数据");return}records=rows;logAudit("导入","粘贴文本 "+rows.length+" 条","成功");runAll();document.getElementById("importMsg").textContent="粘贴文本已导入 "+rows.length+" 条并运行。"}
 document.getElementById("csvFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){records=parseLines(String(rd.result));logAudit("导入","CSV 文件 "+records.length+" 条","成功");runAll()};rd.readAsText(f,"UTF-8")});
 function downloadCSV(name,rows){if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!rows.length){alert("请先运行全流程");return}var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");logAudit("下载",name,"成功");downloadText(name,csv,true)}
-function downloadText(name,text,skipLog){if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!skipLog)logAudit("下载",name,"成功");if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
-function genRegister(){regText="数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 87 → 98\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
+function downloadText(name,text,skipLog){if(!riskGatePass&&(name.indexOf("登记材料")>=0||name.indexOf("估值单")>=0)){logAudit("下载",name,"拒绝：再识别风险未达标，闸门未放行");alert("【未达标】再识别风险未处置，禁止下载。");return}if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!skipLog)logAudit("下载",name,"成功");if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function genRegister(){regText=(riskGatePass?"【已达标】再识别风险复评达标。\n":"【未达标】再识别风险 k<5 未处置，本材料不得对外提供，下载/复制已禁用。\n")+"数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 87 → 98\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
 function calcBook(){var total=(+document.getElementById("cGov").value||0)+(+document.getElementById("cSoft").value||0)+(+document.getElementById("cLabor").value||0);var ratio=+document.getElementById("cRatio").value||0;document.getElementById("bookOut").innerHTML="成本归集合计 <b>"+total.toFixed(1)+" 万元</b>，按可资本化比例 "+ratio+"% 试算，入表金额约 <b>"+(total*ratio/100).toFixed(1)+" 万元</b>（演示假设，非正式结论；入表为账面价值，不等于现金收入）。"}
 function noteText(){return "数据资产入表附注披露清单（演示）\n1. 数据资源名称、来源与确权登记情况\n2. 账面价值、成本归集口径与资本化依据\n3. 授权范围、用途限制与合规审查结论\n4. 去标识化处理与质量评估结果\n5. 后续计量、减值与处置安排\n依据：财资〔2023〕141号、财会〔2023〕11号"}
-function calcValue(){if(document.getElementById("vAuth").value==="0"){document.getElementById("valueOut").innerHTML="<b>估值 ¥0，不可交易。</b>未授权 / 未确权 / 未脱敏的数据不得估值交易。";return}var s=0;document.querySelectorAll(".score").forEach(function(i){s+=(+i.value||0)*(+i.dataset.w)/100});var avg=((+document.getElementById("vCost").value||0)+(+document.getElementById("vIncome").value||0)+(+document.getElementById("vMarket").value||0))/3;document.getElementById("valueOut").innerHTML="六维加权评分 <b>"+s.toFixed(1)+" 分</b>；成本法 / 收益法 / 市场法三法均值 <b>"+avg.toFixed(1)+" 万元</b>，按评分修正后演示估值约 <b>"+(avg*s/100).toFixed(1)+" 万元</b>（演示参数测算，无官方定额单价，正式估值须第三方评估）。"}
+function calcValue(){var mark=riskGatePass?"【已达标】再识别风险复评达标。\n":"【未达标】再识别风险 k<5 未处置，本估值单不得对外提供，下载/复制已禁用。\n";
+ if(document.getElementById("vAuth").value==="0"){valueText=mark+"数据资产估值单（演示）\n估值 ¥0，不可交易。未授权 / 未确权 / 未脱敏的数据不得估值交易。";
+  document.getElementById("valueOut").innerHTML="<b>估值 ¥0，不可交易。</b>未授权 / 未确权 / 未脱敏的数据不得估值交易。";return}
+ var s=0;document.querySelectorAll(".score").forEach(function(i){s+=(+i.value||0)*(+i.dataset.w)/100});
+ var avg=((+document.getElementById("vCost").value||0)+(+document.getElementById("vIncome").value||0)+(+document.getElementById("vMarket").value||0))/3;
+ var val=avg*s/100;
+ valueText=mark+"数据资产估值单（演示）\n脱敏程度："+document.getElementById("vMaskAuto").value+"\n六维加权评分："+s.toFixed(1)+" 分\n成本法/收益法/市场法三法均值："+avg.toFixed(1)+" 万元\n按评分修正后演示估值：约 "+val.toFixed(1)+" 万元\n说明：演示参数测算，无官方定额单价，正式估值须第三方评估；未授权、私自取得、无授权或未脱敏的可识别数据估值 ¥0、不可交易。";
+ document.getElementById("valueOut").innerHTML=(riskGatePass?"":"<b style=\"color:#c0392b\">【未达标】</b> ")+"六维加权评分 <b>"+s.toFixed(1)+" 分</b>；成本法 / 收益法 / 市场法三法均值 <b>"+avg.toFixed(1)+" 万元</b>，按评分修正后演示估值约 <b>"+val.toFixed(1)+" 万元</b>（演示参数测算，无官方定额单价，正式估值须第三方评估）。"}
 function addHistory(total,v,mask){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");h.unshift({t:new Date().toLocaleString("zh-CN"),total:total,valid:v,mask:mask});h=h.slice(0,10);localStorage.setItem("hda-history",JSON.stringify(h));renderHistory()}catch(e){}}
 function renderHistory(){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");if(!h.length)return;document.getElementById("history").innerHTML=tableHTML(["运行时间","总条数","有效","标识处理","质量分"],h.map(function(x){return [x.t,x.total,x.valid,x.mask+" 处","87 → 98"]}))}catch(e){}}
 function clearHistory(){try{localStorage.removeItem("hda-history")}catch(e){}document.getElementById("history").innerHTML='<p class="small">暂无运行记录。</p>'}
@@ -343,6 +430,7 @@ function applyRole(){
   if(b.id==="auditDl"){b.disabled=false;return}
   if(b.id==="auditClear"){b.disabled=role!=="admin";return}
   if(oc.indexOf("go(")===0||b.closest("nav")){b.disabled=false;return}
+  if((b.id==="regDl"||b.id==="regCopy"||b.id==="valDl"||b.id==="valCopy")&&!riskGatePass){b.disabled=true;return}
   b.disabled=auditor;});
  document.querySelectorAll("#s1 input,#s1 textarea,#s2 input,#s2 select,#s3 input,#s3 select").forEach(function(el){el.disabled=auditor});
  document.querySelectorAll("#s4 input,#s4 select").forEach(function(el){el.disabled=auditor||role==="governor"});
