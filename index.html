@@ -36,6 +36,7 @@ button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cur
 .tag{display:inline-block;background:#e3ebf5;color:#123a6d;padding:2px 8px;font-size:12px;margin-right:6px}
 .gate{border:2px solid #c0392b;background:#fdf0ef;color:#922b21;padding:12px 14px;font-size:15px;font-weight:bold;margin:14px 0;line-height:1.7}
 .gate.pass{border-color:#2e7d32;background:#eef6ee;color:#1e5c24}
+.gate button{margin-left:10px;background:#c0392b;color:#fff;border:none;padding:6px 16px;font-size:14px;font-weight:bold;cursor:pointer;border-radius:3px;vertical-align:middle}
 button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9px;font-size:12px;cursor:pointer;margin:2px}
 </style></head><body>
 <header><h1>医院数据治理 Agent <span style="font-size:12px;background:#fff;color:#123a6d;padding:3px 9px;letter-spacing:0;vertical-align:middle">演示版</span></h1><p>数据资产治理 · 登记 · 入表 · 估值</p></header>
@@ -50,7 +51,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <div class="card"><b id="stQuality">85 → 91</b><span>分 · 数据质量评分（百分制）</span></div>
 <div class="card"><b id="stMask">106</b><span>处 · 个人标识信息（待脱敏）</span></div>
 </div>
-<div class="gate" id="gate0">【未达标】再识别风险未处置：登记材料与估值单下载/复制已禁用，须在治理模块完成再泛化/抑制并复评达标后放行。</div>
+<div class="gate" id="gate0">【未达标】再识别风险未处置：登记材料与估值单下载/复制已禁用，须在治理模块完成再泛化/抑制并复评达标后放行。<button onclick="go(1,'riskPanel')">去处理</button></div>
 <div class="panel"><h3 style="margin-top:0">五步治理流水线</h3>
 <div class="flow"><span class="step">1 导入</span><span class="arr">→</span><span class="step">2 脱敏去标识</span><span class="arr">→</span><span class="step">3 清洗质控</span><span class="arr">→</span><span class="step">4 结构化标注</span><span class="arr">→</span><span class="step">5 资产材料生成</span></div>
 <p>面向医院数据资产化全流程：数据导入、去标识化、清洗质控、结构化标注、资产登记、入表与估值辅助。演示使用模拟病历，不含真实患者数据；正式项目须与医院正式合作、登记确权后授权运营。</p>
@@ -133,7 +134,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <div class="scroll" id="maskTable"></div>
 <button class="ghost" onclick="downloadCSV('脱敏结果.csv',maskRows)">下载脱敏结果 CSV</button></div>
 
-<div class="panel"><h3 style="margin-top:0">脱敏后 · 再识别风险评分</h3>
+<div class="panel" id="riskPanel"><h3 style="margin-top:0">脱敏后 · 再识别风险评分</h3>
 <p class="small">依据 GB/T 37964-2019 去标识化效果评估：按准标识符组合（年龄段、性别、科室、入院月份、罕见诊断）计算 k-匿名值，k 为同一组合的记录数；k&lt;5 标红，须再泛化或抑制后方可对外提供。演示数据未提供性别字段，按缺失处理、不参与区分；年龄段由证件号出生年份推算后按 10 岁泛化；诊断在本批数据中仅出现 1 次的记为罕见诊断。</p>
 <p>总风险分 <b id="riskScore" style="color:#c0392b">—</b> <span class="small" id="riskSummary"></span></p>
 <div class="scroll" id="riskTable"></div>
@@ -160,7 +161,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 </section>
 
 <section id="s2"><h2><span style="color:#c0392b;font-size:13px">模块三</span> 资产登记</h2>
-<div class="gate" id="gate2">【未达标】再识别风险 k&lt;5 未处置：登记材料下载/复制已禁用。</div>
+<div class="gate" id="gate2">【未达标】再识别风险 k&lt;5 未处置：登记材料下载/复制已禁用。<button onclick="go(1,'riskPanel')">去处理</button></div>
 <div class="panel"><h3 style="margin-top:0">数据资产登记材料生成</h3>
 <div class="grid">
 <div><label>数据集名称</label><input id="regName" value="医院诊疗数据集（演示）" style="width:100%"></div>
@@ -222,7 +223,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 </section>
 
 <section id="s4"><h2><span style="color:#c0392b;font-size:13px">模块五</span> 估值与报价</h2>
-<div class="gate" id="gate4">【未达标】再识别风险 k&lt;5 未处置：估值单下载/复制已禁用。</div>
+<div class="gate" id="gate4">【未达标】再识别风险 k&lt;5 未处置：估值单下载/复制已禁用。<button onclick="go(1,'riskPanel')">去处理</button></div>
 <div class="panel"><h3 style="margin-top:0">六维评分与参数计算</h3>
 <p class="small">估值方法参照中评协〔2023〕17号（成本法、收益法、市场法）。无官方定额单价，正式估值须第三方评估机构出具；下列为演示参数测算。</p>
 <div class="grid">
@@ -274,7 +275,7 @@ button.mini{background:#fff;color:#123a6d;border:1px solid #123a6d;padding:3px 9
 <script>
 var names=["总览","治理","登记","入表","估值","依据"],nav=document.getElementById("nav");
 names.forEach(function(n,i){var b=document.createElement("button");b.textContent=n;if(i===0)b.className="on";b.onclick=function(){go(i)};nav.appendChild(b)});
-function go(i){document.querySelectorAll("main>section").forEach(function(s,j){s.className=j===i?"on":""});nav.querySelectorAll("button").forEach(function(x,j){x.className=j===i?"on":""});window.scrollTo(0,0)}
+function go(i,anchor){document.querySelectorAll("main>section").forEach(function(s,j){s.className=j===i?"on":""});nav.querySelectorAll("button").forEach(function(x,j){x.className=j===i?"on":""});var t=anchor?document.getElementById(anchor):null;if(t){t.scrollIntoView({block:"start"})}else{window.scrollTo(0,0)}}
 
 var SAMPLE=[
 ["张伟","51010419880312****","138****2041","心内科","高血压、冠心病","氨氯地平、阿司匹林","血压 150/95","2026-12-01"],
@@ -384,7 +385,7 @@ function undoDispose(){if(role==="auditor"){logAudit("风险处置","撤销处�
  disposeLogs=data.logs;paintRisk();logAudit("风险处置","撤销上一步处置",riskGatePass?"成功，闸门放行":"成功，闸门关闭")}
 function updateGate(){
  var msg=riskGatePass?"【已达标】再识别风险复评达标（k≥5或已抑制），登记材料与估值单下载/复制已放行。":"【未达标】再识别风险 k<5 未处置：登记材料与估值单下载/复制已禁用，须完成再泛化/抑制并复评达标后放行。";
- ["gate0","gate2","gate4"].forEach(function(id){var el=document.getElementById(id);if(el){el.textContent=msg;el.className="gate"+(riskGatePass?" pass":"")}});
+ ["gate0","gate2","gate4"].forEach(function(id){var el=document.getElementById(id);if(el){el.innerHTML=msg+(riskGatePass?"":'<button onclick="go(1,\'riskPanel\')">去处理</button>');el.className="gate"+(riskGatePass?" pass":"")}});
  var auto=document.getElementById("vMaskAuto");
  if(auto)auto.value=riskGatePass?("已脱敏，风险复评达标（总风险分"+riskScoreVal.toFixed(1)+"）"):("已掩码泛化，风险未达标（总风险分"+riskScoreVal.toFixed(1)+"，k<5未处置）");
  var sm=document.getElementById("scoreMask");if(sm)sm.value=Math.max(0,Math.min(100,Math.round(100-riskScoreVal)));
