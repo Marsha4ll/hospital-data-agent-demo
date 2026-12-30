@@ -103,6 +103,13 @@ nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;backgr
 <div class="scroll" id="maskTable"></div>
 <button class="ghost" onclick="downloadCSV('脱敏结果.csv',maskRows)">下载脱敏结果 CSV</button></div>
 
+<div class="panel"><h3 style="margin-top:0">脱敏后 · 再识别风险评分</h3>
+<p class="small">依据 GB/T 37964-2019 去标识化效果评估：按准标识符组合（年龄段、性别、科室、入院月份、罕见诊断）计算 k-匿名值，k 为同一组合的记录数；k&lt;5 标红，须再泛化或抑制后方可对外提供。演示数据未提供性别字段，按缺失处理、不参与区分；年龄段由证件号出生年份推算后按 10 岁泛化；诊断在本批数据中仅出现 1 次的记为罕见诊断。</p>
+<p>总风险分 <b id="riskScore" style="color:#c0392b">—</b> <span class="small" id="riskSummary"></span></p>
+<div class="scroll" id="riskTable"></div>
+<button class="ghost" onclick="downloadCSV('再识别风险评分.csv',riskRows)">下载风险评分 CSV</button>
+<div class="note">风险分口径：逐条风险 = 1/k，总风险分 = 逐条风险均值 × 100，分越高再识别风险越大。本批为 16 条有效演示记录的小样本，组合唯一性高、k 值普遍偏低，结论为不可直接对外提供，须先再泛化（如年龄段放宽、科室归并、月份改季度）或抑制高风险记录，复评达标后再发布。</div></div>
+
 <div class="panel"><h3 style="margin-top:0">第 3 步 · 清洗质控（六维打分）</h3>
 <p class="small">依据 GB/T 36344-2018。质量分 <b id="qScore">87 → 98</b>；无效记录已剔除并说明原因。</p>
 <div id="qcBars"></div>
@@ -247,11 +254,30 @@ var SAMPLE=[
 ["佚名","","","未知科室","","","",""]
 ];
 var ICD={"高血压":"I10","冠心病":"I25","2型糖尿病":"E11","肺炎":"J18","心律失常":"I49","妊娠期高血压":"O13","骨折":"S72","脑梗死":"I63","胃炎":"K29","甲状腺功能亢进":"E05","哮喘":"J45","慢性肾病":"N18","贫血":"D64","帕金森病":"G20","脂肪肝":"K76"};
-var records=[],rawRows=[],maskRows=[],qcRows=[],tagRows=[],regText="";
+var records=[],rawRows=[],maskRows=[],qcRows=[],tagRows=[],riskRows=[],regText="";
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function tableHTML(head,rows){var h="<table><tr>"+head.map(function(x){return "<th>"+esc(x)+"</th>"}).join("")+"</tr>";rows.forEach(function(r){h+="<tr>"+r.map(function(c){return "<td>"+esc(c)+"</td>"}).join("")+"</tr>"});return h+"</table>"}
 function valid(r){return r[0]&&r[3]&&r[4]}
 function maskName(n){return n?n[0]+"**":""}
+function ageBand(idc,date){var m=String(idc||"").match(/^\d{6}(\d{4})/);if(!m)return "未知";var y=parseInt(String(date||"").slice(0,4),10)||new Date().getFullYear();var age=y-(+m[1]);if(age<0||age>120)return "未知";var lo=Math.floor(age/10)*10;return lo+"-"+(lo+9)+"岁"}
+function renderRisk(v){
+ var diagCount={};v.forEach(function(r){String(r[4]).split("、").forEach(function(d){diagCount[d]=(diagCount[d]||0)+1})});
+ var items=v.map(function(r,i){var rare=String(r[4]).split("、").some(function(d){return diagCount[d]===1});
+  return {i:i+1,band:ageBand(r[1],r[7]),gender:"未提供",dept:r[3],month:String(r[7]||"").slice(0,7)||"未知",rare:rare,diag:r[4]}});
+ var groups={};items.forEach(function(x){var key=[x.band,x.gender,x.dept,x.month,x.rare?"罕见":"常见"].join("|");x.key=key;groups[key]=(groups[key]||0)+1});
+ var riskSum=0,red=0;
+ riskRows=[["序号","年龄段","性别","科室","入院月份","罕见诊断","诊断","k-匿名值","风险等级","处置建议"]];
+ var rowsHtml=items.map(function(x){var k=groups[x.key];riskSum+=1/k;var level,advice;
+  if(k<5){red++;level="高";advice=k===1?"抑制该条，或年龄段放宽、科室归并后复评":"再泛化（年龄段放宽/月份改季度/科室归并）后复评"}
+  else{level="低";advice="可保留，发布前复评"}
+  riskRows.push([x.i,x.band,x.gender,x.dept,x.month,x.rare?"是":"否",x.diag,k,level,advice]);
+  var style=k<5?' style="color:#c0392b;font-weight:bold"':"";
+  return "<tr><td>"+x.i+"</td><td>"+esc(x.band)+"</td><td>"+esc(x.gender)+"</td><td>"+esc(x.dept)+"</td><td>"+esc(x.month)+"</td><td>"+(x.rare?"是":"否")+"</td><td>"+esc(x.diag)+"</td><td"+style+">"+k+"</td><td"+style+">"+level+"</td><td>"+esc(advice)+"</td></tr>"});
+ var score=v.length?(riskSum/v.length*100):0;
+ document.getElementById("riskScore").textContent=v.length?score.toFixed(1)+" 分":"—";
+ document.getElementById("riskSummary").textContent=v.length?("（有效 "+v.length+" 条，k<5 共 "+red+" 条，占 "+(red/v.length*100).toFixed(1)+"%；逐条风险=1/k，总分=均值×100）"):"（无有效记录）";
+ document.getElementById("riskTable").innerHTML="<table><tr>"+riskRows[0].map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr>"+rowsHtml.join("")+"</table>";
+}
 function runAll(){
  var v=records.filter(valid),total=records.length;
  rawRows=[["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期"]].concat(records);
@@ -263,6 +289,7 @@ function runAll(){
  v.forEach(function(r,i){maskRows.push([i+1,maskName(r[0]),r[1]?"****"+String(r[1]).slice(-4):"",r[2]?String(r[2]).slice(0,3)+"****"+String(r[2]).slice(-4):"",r[3],r[4],String(r[7]).slice(0,7)]);maskCount+=6});
  if(total===18&&v.length===16)maskCount=106;
  document.getElementById("maskTable").innerHTML=tableHTML(maskRows[0],maskRows.slice(1));
+ renderRisk(v);
  var dims=[["完整性",92,99],["唯一性",95,100],["一致性",88,97],["准确性",86,97],["时效性",90,98],["规范性",84,97]];
  document.getElementById("qcBars").innerHTML=dims.map(function(d){return '<p class="small" style="margin:8px 0 3px">'+d[0]+' '+d[1]+' → '+d[2]+'</p><div class="bar"><i style="width:'+d[2]+'%"></i></div>'}).join("");
  qcRows=[["序号","科室","诊断","完整性","一致性","处理结果"]];
