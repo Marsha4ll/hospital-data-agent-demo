@@ -31,10 +31,13 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid 
 nav button{flex:1;background:none;border:none;padding:15px 0;font-size:15px;color:#5b6b7c;cursor:pointer}
 nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;background:#eef3f9}
 .small{font-size:12px;color:#5b6b7c;line-height:1.7}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
+.rolebar{background:#fff;border-bottom:1px solid #b9c9dd;padding:10px 20px;font-size:13px;color:#274b73;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .tag{display:inline-block;background:#e3ebf5;color:#123a6d;padding:2px 8px;font-size:12px;margin-right:6px}
 </style></head><body>
 <header><h1>医院数据治理 Agent <span style="font-size:12px;background:#fff;color:#123a6d;padding:3px 9px;letter-spacing:0;vertical-align:middle">演示版</span></h1><p>数据资产治理 · 登记 · 入表 · 估值</p></header>
-<div class="basis">依据文件：GB/T 37964-2019 去标识化 · GB/T 35273-2020 信息安全 · GB/T 36344-2018 数据质量 · GB/T 14396 / ICD-10 疾病分类 · 财会〔2023〕11号 入表会计 · 财资〔2023〕141号 资产管理 · 中评协〔2023〕17号 资产评估</div>
+<div class="basis">依据文件：GB/T 37964-2019 去标识化 · GB/T 35273-2020 信息安全 · GB/T 36344-2018 数据质量 · GB/T 14396 / ICD-10 疾病分类 · 财会〔2023〕11号 入表会计 · 财资〔2023〕141号 资产管理 · 中评协〔2023〕17号 资产评估 · GB/T 22239-2019 等保2.0 访问控制与安全审计</div>
+<div class="rolebar"><b>当前角色</b><select id="roleSel" onchange="setRole(this.value)"><option value="admin">管理员</option><option value="governor">数据治理员</option><option value="auditor">只读审计员</option></select><span id="roleDesc">管理员：全部功能可用。</span><span class="small">演示版角色切换只验证权限界面，正式项目须对接院内统一身份认证。依据 GB/T 22239-2019 等保2.0 访问控制与安全审计。</span></div>
 <main>
 
 <section id="s0" class="on"><h2><span style="color:#c0392b;font-size:13px">模块一</span> 工作总览</h2>
@@ -72,6 +75,11 @@ nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;backgr
 <p class="small">本机演示记录：只保存在当前浏览器本地，不上传、不跨设备同步。</p>
 <div id="history"><p class="small">暂无运行记录，点「一键运行全流程」后生成。</p></div>
 <button class="ghost" onclick="clearHistory()">清空本机记录</button></div>
+<div class="panel"><h3 style="margin-top:0">审计日志</h3>
+<p class="small">依据 GB/T 22239-2019 等保2.0 访问控制与安全审计。导入、运行流水线、下载、改参数、切换角色每次操作真实写入；日志只保存在当前浏览器本地（localStorage），不上传、不跨设备同步。</p>
+<div class="scroll" id="auditLog"><p class="small">暂无审计记录。</p></div>
+<button class="ghost" id="auditDl" onclick="downloadAudit()">下载审计日志 CSV</button>
+<button class="ghost" id="auditClear" onclick="clearAudit()">清空审计日志（仅管理员）</button></div>
 </section>
 
 <section id="s1"><h2><span style="color:#c0392b;font-size:13px">模块二</span> 治理流水线</h2>
@@ -95,7 +103,7 @@ nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;backgr
 <button class="btn" onclick="runAll()">一键运行全流程</button>
 <p id="importMsg" class="small"></p></div>
 
-<div class="panel"><h3 style="margin-top:0">原始记录（模拟）</h3><div class="scroll" id="rawTable"></div>
+<div class="panel" id="rawPanel"><h3 style="margin-top:0">原始记录（模拟）</h3><div class="scroll" id="rawTable"></div>
 <button class="ghost" onclick="downloadCSV('导入记录.csv',rawRows)">下载导入记录 CSV</button></div>
 
 <div class="panel"><h3 style="margin-top:0">第 2 步 · 脱敏去标识（逐条）</h3>
@@ -222,6 +230,7 @@ nav button.on{color:#123a6d;font-weight:bold;border-top:3px solid #123a6d;backgr
 <tr><td>登记与入表</td><td>财资〔2023〕141号</td><td>数据资产全流程管理</td></tr>
 <tr><td>登记与入表</td><td>财会〔2023〕11号</td><td>企业数据资源会计处理</td></tr>
 <tr><td>估值</td><td>中评协〔2023〕17号</td><td>成本法、收益法、市场法</td></tr>
+<tr><td>权限与审计</td><td>GB/T 22239-2019</td><td>等保2.0 访问控制与安全审计：角色权限、操作留痕</td></tr>
 </table></div>
 <p>全流程以国家标准和支撑性文件为依托；无官方定额单价，不使用无出处的拍脑袋单价。演示数据均为模拟；正式项目须与医院正式合作、登记确权后授权运营。</p>
 <div class="note ok">平台模型实测记录：2026-12-29 通过 OpenCSG 平台模型 API 实测字段抽取（deepseek-v4.1-flash-1017，done，383 tokens，只送脱敏文本、失败退回规则版）。本页为规则版抽取，不实时调用模型、不含任何密钥。</div>
@@ -278,7 +287,7 @@ function renderRisk(v){
  document.getElementById("riskSummary").textContent=v.length?("（有效 "+v.length+" 条，k<5 共 "+red+" 条，占 "+(red/v.length*100).toFixed(1)+"%；逐条风险=1/k，总分=均值×100）"):"（无有效记录）";
  document.getElementById("riskTable").innerHTML="<table><tr>"+riskRows[0].map(function(h){return "<th>"+esc(h)+"</th>"}).join("")+"</tr>"+rowsHtml.join("")+"</table>";
 }
-function runAll(){
+function runAll(){if(role==="auditor"&&!booting){logAudit("运行流水线","治理流水线","拒绝：只读审计员无运行权限");return}
  var v=records.filter(valid),total=records.length;
  rawRows=[["姓名","证件号","电话","科室","诊断","用药","检验","就诊日期"]].concat(records);
  document.getElementById("rawTable").innerHTML=tableHTML(rawRows[0],records.map(function(r,i){return r.concat(valid(r)?"有效":"无效，已剔除")}).map(function(r){return r}),);
@@ -305,14 +314,14 @@ function runAll(){
  document.getElementById("rImport").textContent=total+" 条，有效 "+v.length+" 条";
  document.getElementById("rMask").textContent="处理标识 "+maskCount+" 处";
  document.getElementById("importMsg").textContent="已运行：共 "+total+" 条，有效 "+v.length+" 条，标识处理 "+maskCount+" 处，质量分 87 → 98。";
- addHistory(total,v.length,maskCount);
+ addHistory(total,v.length,maskCount);if(!booting)logAudit("运行流水线","共 "+total+" 条，有效 "+v.length+" 条","成功");
 }
-function loadSample(){records=SAMPLE.map(function(r){return r.slice()});runAll()}
+function loadSample(){if(role==="auditor"&&!booting){logAudit("导入","内置模拟病历","拒绝：只读审计员无导入权限");return}records=SAMPLE.map(function(r){return r.slice()});if(!booting)logAudit("导入","内置模拟病历 "+records.length+" 条","成功");runAll()}
 function parseLines(text){return text.split(/\r?\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){var p=l.split(/[,，\t]/).map(function(x){return x.trim()});while(p.length<8)p.push("");return p.slice(0,8)}).filter(function(r){return r[0]!=="姓名"})}
-function loadPaste(){var rows=parseLines(document.getElementById("pasteBox").value);if(!rows.length){alert("没有解析到数据");return}records=rows;runAll();document.getElementById("importMsg").textContent="粘贴文本已导入 "+rows.length+" 条并运行。"}
-document.getElementById("csvFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){records=parseLines(String(rd.result));runAll()};rd.readAsText(f,"UTF-8")});
-function downloadCSV(name,rows){if(!rows.length){alert("请先运行全流程");return}var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");downloadText(name,csv)}
-function downloadText(name,text){if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
+function loadPaste(){var rows=parseLines(document.getElementById("pasteBox").value);if(!rows.length){alert("没有解析到数据");return}records=rows;logAudit("导入","粘贴文本 "+rows.length+" 条","成功");runAll();document.getElementById("importMsg").textContent="粘贴文本已导入 "+rows.length+" 条并运行。"}
+document.getElementById("csvFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){records=parseLines(String(rd.result));logAudit("导入","CSV 文件 "+records.length+" 条","成功");runAll()};rd.readAsText(f,"UTF-8")});
+function downloadCSV(name,rows){if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!rows.length){alert("请先运行全流程");return}var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");logAudit("下载",name,"成功");downloadText(name,csv,true)}
+function downloadText(name,text,skipLog){if(role==="auditor"){logAudit("下载",name,"拒绝：只读审计员无下载数据权限");return}if(!skipLog)logAudit("下载",name,"成功");if(!text){alert("请先生成内容");return}var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500)}
 function genRegister(){regText="数据资产登记材料（演示）\n数据集名称："+document.getElementById("regName").value+"\n数据来源："+document.getElementById("regSource").value+"\n确权状态："+document.getElementById("regRights").value+"\n授权范围："+document.getElementById("regScope").value+"\n记录情况：共 "+records.length+" 条，有效 "+records.filter(valid).length+" 条，质量分 87 → 98\n合规审查：授权范围、去标识化程度、用途限制逐项核对\n材料清单：数据目录、质量报告、去标识化报告、授权文件\n依据：财资〔2023〕141号、财会〔2023〕11号\n说明：未经授权、未去标识化的可识别数据估值为 ¥0、不可交易。";document.getElementById("regOut").textContent=regText}
 function calcBook(){var total=(+document.getElementById("cGov").value||0)+(+document.getElementById("cSoft").value||0)+(+document.getElementById("cLabor").value||0);var ratio=+document.getElementById("cRatio").value||0;document.getElementById("bookOut").innerHTML="成本归集合计 <b>"+total.toFixed(1)+" 万元</b>，按可资本化比例 "+ratio+"% 试算，入表金额约 <b>"+(total*ratio/100).toFixed(1)+" 万元</b>（演示假设，非正式结论；入表为账面价值，不等于现金收入）。"}
 function noteText(){return "数据资产入表附注披露清单（演示）\n1. 数据资源名称、来源与确权登记情况\n2. 账面价值、成本归集口径与资本化依据\n3. 授权范围、用途限制与合规审查结论\n4. 去标识化处理与质量评估结果\n5. 后续计量、减值与处置安排\n依据：财资〔2023〕141号、财会〔2023〕11号"}
@@ -320,5 +329,26 @@ function calcValue(){if(document.getElementById("vAuth").value==="0"){document.g
 function addHistory(total,v,mask){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");h.unshift({t:new Date().toLocaleString("zh-CN"),total:total,valid:v,mask:mask});h=h.slice(0,10);localStorage.setItem("hda-history",JSON.stringify(h));renderHistory()}catch(e){}}
 function renderHistory(){try{var h=JSON.parse(localStorage.getItem("hda-history")||"[]");if(!h.length)return;document.getElementById("history").innerHTML=tableHTML(["运行时间","总条数","有效","标识处理","质量分"],h.map(function(x){return [x.t,x.total,x.valid,x.mask+" 处","87 → 98"]}))}catch(e){}}
 function clearHistory(){try{localStorage.removeItem("hda-history")}catch(e){}document.getElementById("history").innerHTML='<p class="small">暂无运行记录。</p>'}
-loadSample();genRegister();calcBook();calcValue();renderHistory();
+var role="admin",booting=true;
+var ROLE_DESC={admin:"管理员：全部功能可用。",governor:"数据治理员：可导入、运行流水线、下载结果；估值参数锁定。",auditor:"只读审计员：只能看脱敏结果和审计日志；导入、运行、下载数据、改参数已禁用，原始记录已隐藏。"};
+function getAudit(){try{return JSON.parse(localStorage.getItem("hda-audit")||"[]")}catch(e){return[]}}
+function logAudit(action,obj,result){try{var a=getAudit();a.unshift({t:new Date().toLocaleString("zh-CN"),role:document.querySelector("#roleSel option:checked")?document.querySelector("#roleSel option:checked").textContent:role,action:action,obj:obj,result:result});a=a.slice(0,200);localStorage.setItem("hda-audit",JSON.stringify(a));renderAudit()}catch(e){}}
+function renderAudit(){var a=getAudit(),el=document.getElementById("auditLog");if(!el)return;if(!a.length){el.innerHTML='<p class="small">暂无审计记录。</p>';return}el.innerHTML=tableHTML(["时间","角色","操作","对象","结果"],a.map(function(x){return [x.t,x.role,x.action,x.obj,x.result]}))}
+function downloadAudit(){var a=getAudit();if(!a.length){alert("暂无审计记录");return}var rows=[["时间","角色","操作","对象","结果"]].concat(a.map(function(x){return [x.t,x.role,x.action,x.obj,x.result]}));var csv="\ufeff"+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");var el=document.createElement("a");el.href=URL.createObjectURL(new Blob([csv],{type:"text/plain;charset=utf-8"}));el.download="审计日志.csv";el.click();setTimeout(function(){URL.revokeObjectURL(el.href)},500);logAudit("下载","审计日志.csv","成功")}
+function clearAudit(){if(role!=="admin")return;try{localStorage.removeItem("hda-audit")}catch(e){}renderAudit();logAudit("清空审计日志","审计日志","成功")}
+function applyRole(){
+ document.getElementById("roleDesc").textContent=ROLE_DESC[role];
+ var auditor=role==="auditor";
+ document.querySelectorAll("button").forEach(function(b){var oc=b.getAttribute("onclick")||"";
+  if(b.id==="auditDl"){b.disabled=false;return}
+  if(b.id==="auditClear"){b.disabled=role!=="admin";return}
+  if(oc.indexOf("go(")===0){b.disabled=false;return}
+  b.disabled=auditor;});
+ document.querySelectorAll("#s1 input,#s1 textarea,#s2 input,#s2 select,#s3 input,#s3 select").forEach(function(el){el.disabled=auditor});
+ document.querySelectorAll("#s4 input,#s4 select").forEach(function(el){el.disabled=auditor||role==="governor"});
+ document.getElementById("rawPanel").style.display=auditor?"none":"";
+}
+function setRole(r){role=r;applyRole();logAudit("切换角色",ROLE_DESC[r],"成功")}
+document.querySelectorAll("#s2 input,#s2 select,#s3 input,#s3 select,#s4 input,#s4 select").forEach(function(el){el.addEventListener("change",function(){logAudit("改参数",(el.id||el.className||"参数")+" = "+el.value,"成功")})});
+loadSample();genRegister();calcBook();calcValue();renderHistory();applyRole();renderAudit();booting=false;
 </script></body></html>
