@@ -342,7 +342,7 @@ function applyRole(){
  document.querySelectorAll("button").forEach(function(b){var oc=b.getAttribute("onclick")||"";
   if(b.id==="auditDl"){b.disabled=false;return}
   if(b.id==="auditClear"){b.disabled=role!=="admin";return}
-  if(oc.indexOf("go(")===0){b.disabled=false;return}
+  if(oc.indexOf("go(")===0||b.closest("nav")){b.disabled=false;return}
   b.disabled=auditor;});
  document.querySelectorAll("#s1 input,#s1 textarea,#s2 input,#s2 select,#s3 input,#s3 select").forEach(function(el){el.disabled=auditor});
  document.querySelectorAll("#s4 input,#s4 select").forEach(function(el){el.disabled=auditor||role==="governor"});
